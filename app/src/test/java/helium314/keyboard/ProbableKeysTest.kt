@@ -107,6 +107,27 @@ class ProbableKeysTest {
         }
     }
 
+    /**
+     * Michelle 16.10.: a tap 2–11 px inside the top edge of space became "v", one on Shift became "a". The hit correction
+     * only moves between letters – a function key is never taken and never given, with or without language model.
+     */
+    @Test fun hitCorrectionLeavesFunctionKeysAlone() {
+        val plain = detector(null)
+        val correction = -MainKeyboardView.hitCorrection(16, keyboard.mMostCommonKeyHeight) // 6 dp at 2.625
+        for (prior in listOf(null, against(null))) {
+            val d = detector(prior).apply { setHitCorrectionY(correction) }
+            for (y in 0 until keyboard.mOccupiedHeight step 2) for (x in 0 until keyboard.mOccupiedWidth step 3) {
+                val before = plain.detectHitKey(x, y)
+                val after = d.detectHitKey(x, y)
+                if (before == null || before === after) continue
+                assertTrue(before.isLetter() && after != null && after.isLetter(), "($x, $y): ${before.label ?: before.code} → ${after?.label ?: after?.code}")
+            }
+        }
+        val space = keyboard.getKey(' '.code)!!
+        val d = detector(against(null)).apply { setHitCorrectionY(correction) }
+        for (dy in listOf(1, 2, 10, 11)) assertEquals(space, d.detectHitKey(cx(space).toInt(), space.y + dy), "space top + $dy")
+    }
+
     /** Step 3: which letters of [word] count as surely tapped, tapping each key at (center + [offset] × key size). */
     private fun KeyDetector.sure(word: String, offset: Map<Int, Float> = emptyMap()) = word.codePoints().toArray().let { cps ->
         BooleanArray(cps.size) { i ->

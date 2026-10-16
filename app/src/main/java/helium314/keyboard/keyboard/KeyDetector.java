@@ -119,8 +119,23 @@ public class KeyDetector implements SureTaps.Keys {
         final int touchX = getTouchX(x);
         // LiBoard (Befund dbf9274c): everything above the top row belongs to the top row – a tap at its
         // upper edge (shifted up by the hit correction) or forwarded from the lower band of the strip
-        final int touchY = Math.max(getTouchY(y) + mHitCorrectionY, mKeyboard.mTopPadding);
+        final int rawY = Math.max(getTouchY(y), mKeyboard.mTopPadding);
+        final int correctedY = Math.max(getTouchY(y) + mHitCorrectionY, mKeyboard.mTopPadding);
+        final Key rawKey = findKey(touchX, rawY);
+        // The hit correction only moves between letters (Michelle 16.10.): a tap visibly on space, Shift, Delete,
+        // "123", emoji or Enter stays that key, and a tap on a letter never becomes one of them.
+        final Key correctedKey = correctedY == rawY ? rawKey : findKey(touchX, correctedY);
+        final boolean useCorrection = correctedKey == rawKey
+                || (isLetter(correctedKey) && (rawKey == null || isLetter(rawKey)));
+        final Key primaryKey = useCorrection ? correctedKey : rawKey;
+        final int touchY = useCorrection ? correctedY : rawY;
+        if (mLetterPrior != null && isLetter(primaryKey)) {
+            return preferProbableLetter(primaryKey, touchX, touchY);
+        }
+        return primaryKey;
+    }
 
+    private Key findKey(final int touchX, final int touchY) {
         int minDistance = Integer.MAX_VALUE;
         Key primaryKey = null;
         for (final Key key: mKeyboard.getNearestKeys(touchX, touchY)) {
@@ -139,9 +154,6 @@ public class KeyDetector implements SureTaps.Keys {
                 minDistance = distance;
                 primaryKey = key;
             }
-        }
-        if (mLetterPrior != null && isLetter(primaryKey)) {
-            return preferProbableLetter(primaryKey, touchX, touchY);
         }
         return primaryKey;
     }
