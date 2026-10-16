@@ -83,12 +83,17 @@ fun transferOldPinnedClips(context: Context) {
 private object AppUpgrade {
     fun onUpgrade(context: Context) {
         val prefs = context.prefs()
-        val oldVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
-        if (oldVersion == 0) {
+        val storedVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
+        if (storedVersion == 0) {
             // fresh install -> no need to upgrade, as this does things like keeping old defaults which is on wanted on actual upgrade
             prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
             return
         }
+        // LiBoard started its version codes again at 1 (0.1.0 = 2), but its code base is HeliBoard 4101, so every HeliBoard step
+        // below already happened. Without this, each update ran them all again: 2305 turned "MAIN:qwertz+" into "MAIN§qwertz+",
+        // and 2306 then fell back to the first German subtype, "de" with qwertz – the user's language choice was gone.
+        // When merging a new HeliBoard step from upstream, it has to be a LiBoard step here (keyed on storedVersion).
+        val oldVersion = storedVersion.coerceAtLeast(HELIBOARD_BASE_VERSION)
         // clear extracted dictionaries, in case updated version contains newer ones
         DictionaryInfoUtils.getCacheDirectories(context).forEach {
             for (file in it.listFiles()!!) {
@@ -712,6 +717,9 @@ private object AppUpgrade {
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }
+
+    /** The HeliBoard version code LiBoard is based on; all upgrade steps up to it are already part of every LiBoard install. */
+    private const val HELIBOARD_BASE_VERSION = 4101
 
     // old variant for old folder structure
     private fun getCustomLayoutFile(layoutName: String, context: Context): File =
