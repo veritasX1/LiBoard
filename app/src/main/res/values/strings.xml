@@ -105,6 +105,8 @@
     <!-- Description for option to add learned words to system-wide user dictionary -->
     <string name="add_to_personal_dictionary_summary">Use device personal dictionary to store learned words</string>
     <!-- Option name for enabling or disabling the double-space period feature that lets double tap on spacebar insert a period followed by a space -->
+    <string name="hit_correction">Touch correction</string>
+    <string name="hit_correction_summary">Allows for your thumb usually landing slightly below the center of a key</string>
     <string name="use_double_space_period">“.” Shortcut</string>
     <!-- Description for option enabling or disabling the double-space period feature that lets double tap on spacebar insert a period followed by a space -->
     <string name="use_double_space_period_summary">Double-tapping the space bar inserts a period followed by a space</string>

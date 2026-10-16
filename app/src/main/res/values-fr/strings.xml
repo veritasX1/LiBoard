@@ -26,6 +26,8 @@
     <string name="disable_personalized_dicts_message">La désactivation supprime les mots appris.</string>
     <string name="add_to_personal_dictionary">Ajouter les mots au dictionnaire personnel</string>
     <string name="add_to_personal_dictionary_summary">Enregistre les mots appris dans le dictionnaire personnel de l’appareil</string>
+    <string name="hit_correction">Compenser la frappe</string>
+    <string name="hit_correction_summary">Tient compte du fait que le pouce touche en général un peu sous le centre de la touche</string>
     <string name="use_double_space_period">Raccourci « . »</string>
     <string name="use_double_space_period_summary">Toucher deux fois la barre d’espace insère un point suivi d’une espace</string>
     <string name="auto_cap">Majuscules automatiques</string>

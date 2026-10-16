@@ -20,6 +20,8 @@
     <string name="settings_system_default">Systemstandard</string>
     <string name="use_contacts_dict_summary">Namen aus deinen Kontakten vorschlagen</string>
     <string name="use_personalized_dicts">Aus meinen Eingaben lernen</string>
+    <string name="hit_correction">Treffer ausgleichen</string>
+    <string name="hit_correction_summary">Berücksichtigt, dass der Daumen meist etwas unter der Tastenmitte aufsetzt</string>
     <string name="use_double_space_period">Kurzbefehl „.“</string>
     <string name="use_double_space_period_summary">Doppeltippen auf die Leertaste fügt einen Punkt und ein Leerzeichen ein</string>
     <string name="auto_cap">Automatische Großschreibung</string>

@@ -63,6 +63,10 @@
     <fraction name="config_keyboard_left_padding">8%p</fraction>
     <fraction name="config_keyboard_right_padding">8%p</fraction>
     <dimen name="config_keyboard_vertical_correction">0.0dp</dimen>
+    <!-- LiBoard (card 77ea3c4c): thumbs land 0.7-2 mm below the key center (Henze et al., CHI 2012);
+         key selection looks this much higher, at most a fifth of the key height. About 1 mm: more made
+         the "normal" tap sequences worse (TapAccuracyTest), too little does less harm than too much -->
+    <dimen name="config_keyboard_hit_correction">6dp</dimen>
 
     <!-- Common key top visual configuration. -->
     <dimen name="config_key_popup_hint_letter_padding">2dp</dimen>

@@ -16,6 +16,7 @@ public class KeyDetector {
     private Keyboard mKeyboard;
     private int mCorrectionX;
     private int mCorrectionY;
+    private int mHitCorrectionY;
 
     public KeyDetector() {
         this(0.0f /* keyHysteresisDistance */, 0.0f /* keyHysteresisDistanceForSlidingModifier */);
@@ -60,6 +61,19 @@ public class KeyDetector {
         return y + mCorrectionY;
     }
 
+    /**
+     * LiBoard (card 77ea3c4c): thumbs land below the key center (Henze et al., CHI 2012), so key selection
+     * looks a bit higher than the touch. Only the selection – coordinates for suggestions stay as touched,
+     * the native sweet spots already model that offset.
+     */
+    public void setHitCorrectionY(final int hitCorrectionY) {
+        mHitCorrectionY = hitCorrectionY;
+    }
+
+    public int getHitCorrectionY() {
+        return mHitCorrectionY;
+    }
+
     public Keyboard getKeyboard() {
         return mKeyboard;
     }
@@ -80,7 +94,7 @@ public class KeyDetector {
             return null;
         }
         final int touchX = getTouchX(x);
-        final int touchY = getTouchY(y);
+        final int touchY = getTouchY(y) + mHitCorrectionY;
 
         int minDistance = Integer.MAX_VALUE;
         Key primaryKey = null;

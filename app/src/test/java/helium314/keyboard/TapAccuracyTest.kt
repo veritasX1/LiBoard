@@ -9,6 +9,7 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.UniqueKeysCache
@@ -48,6 +49,9 @@ class TapAccuracyTest {
     // Michelle's phone in portrait (1080 px wide, row pitch 145.7 px); detection only depends on proportions and gaps
     private val width = 1080
     private val height = 602
+    private val density = 2.625f // 1080 px = 411 dp
+    private val defaultDp = 6    // config_keyboard_hit_correction
+    private val corrections = listOf(0, 4, defaultDp, 8, 10)
 
     @Test fun measure() {
         assumeTrue("no tap sequences in $dir", dir.isDirectory)
@@ -57,21 +61,25 @@ class TapAccuracyTest {
         val geometry = Geometry(keyboard)
         File(out, "geometrie-de_DE.json").writeText(geometry.toJson().toString(1))
         val detector = KeyDetector().apply { setKeyboard(keyboard, 0f, 0f) }
-        // sanity: the center of every key must hit that key (spacers excluded)
-        val selfMiss = keyboard.sortedKeys.count { k ->
-            !k.isSpacer && detector.detectHitKey(k.x + k.width / 2, k.y + k.height / 2) !== k
+        fun correct(dp: Int) = detector.setHitCorrectionY(
+            -MainKeyboardView.hitCorrection((dp * density).roundToInt(), keyboard.mMostCommonKeyHeight))
+        // sanity: the center of every key must hit that key (spacers excluded), with and without correction
+        val selfMiss = corrections.associateWith { dp ->
+            correct(dp)
+            keyboard.sortedKeys.count { k -> !k.isSpacer && detector.detectHitKey(k.x + k.width / 2, k.y + k.height / 2) !== k }
         }
-        report.append("de_DE, qwertz+, ${keyboard.sortedKeys.size} Tasten, Tastenmitte daneben: $selfMiss\n\n")
+        report.append("de_DE, qwertz+, ${keyboard.sortedKeys.size} Tasten. Tastenmitte daneben je Ausgleich: $selfMiss\n")
+        report.append("Ausgleich = Tastenwahl um so viele dp nach oben (Dichte $density), App-Standard $defaultDp dp.\n\n")
         for (name in listOf("de", "en")) {
             val folder = File(dir, "folgen-$name")
-            report.append("## $name\n\n")
-            report.append("| Folge | Tipps | daneben roh (Michelle) | daneben absolut | daneben relativ |\n|---|---|---|---|---|\n")
+            report.append("## $name: Tipps auf der falschen Taste\n\n")
+            report.append("| Folge | Tipps | roh (Michelle) | ${corrections.joinToString(" | ") { "$it dp" }} |\n")
+            report.append("|---|---|---|${corrections.joinToString("") { "---|" }}\n")
             folder.listFiles { f -> f.name.endsWith(".json") }!!.sorted().forEach { file ->
-                val data = JSONObject(file.readText())
-                val modelKeys = data.getJSONObject("tastatur")
-                var taps = 0; var rawMiss = 0; var absMiss = 0; var relMiss = 0
+                val sentences = JSONObject(file.readText()).getJSONArray("saetze")
+                var taps = 0; var rawMiss = 0
+                val miss = IntArray(corrections.size)
                 val misses = StringBuilder()
-                val sentences = data.getJSONArray("saetze")
                 for (s in 0 until sentences.length()) {
                     val tapsJson = sentences.getJSONObject(s).getJSONArray("tipps")
                     for (t in 0 until tapsJson.length()) {
@@ -80,22 +88,19 @@ class TapAccuracyTest {
                         val target = geometry.find(wanted) ?: continue
                         taps++
                         if (tap.getString("roh") != wanted) rawMiss++
-                        val x = tap.getDouble("x"); val y = tap.getDouble("y")
-                        // absolute: Michelle's coordinates as they are (keyboard width fraction, row units)
-                        val abs = detector.detectHitKey(geometry.px(x), geometry.py(y))
-                        if (abs !== target) { absMiss++; misses.append("${file.name} $s/$t $wanted → ${abs.name()} abs\n") }
-                        // relative: same error measured in key widths, applied to the real key
-                        val model = modelKeys.optJSONObject(wanted) ?: continue
-                        val dx = (x - model.getDouble("x")) / model.getDouble("breite")
-                        val dy = y - model.getDouble("y")
-                        val rel = detector.detectHitKey(
-                            (target.x + target.width / 2.0 + dx * target.width).roundToInt(),
-                            (geometry.centerY(target) + dy * geometry.pitch).roundToInt())
-                        if (rel !== target) { relMiss++; misses.append("${file.name} $s/$t $wanted → ${rel.name()} rel\n") }
+                        val x = geometry.px(tap.getDouble("x")); val y = geometry.py(tap.getDouble("y"))
+                        corrections.forEachIndexed { i, dp ->
+                            correct(dp)
+                            val hit = detector.detectHitKey(x, y)
+                            if (hit !== target) {
+                                miss[i]++
+                                if (dp == 0 || dp == defaultDp) misses.append("${file.name} $s/$t $wanted → ${hit.name()} bei $dp dp\n")
+                            }
+                        }
                     }
                 }
                 fun pct(n: Int) = "%.1f %%".format(Locale.GERMAN, 100.0 * n / taps)
-                report.append("| ${file.nameWithoutExtension} | $taps | ${pct(rawMiss)} | ${pct(absMiss)} | ${pct(relMiss)} |\n")
+                report.append("| ${file.nameWithoutExtension} | $taps | ${pct(rawMiss)} | ${miss.joinToString(" | ") { pct(it) }} |\n")
                 File(out, "daneben-$name-${file.nameWithoutExtension}.txt").writeText(misses.toString())
             }
             report.append("\n")

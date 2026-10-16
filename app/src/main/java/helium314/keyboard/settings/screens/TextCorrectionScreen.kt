@@ -85,6 +85,7 @@ fun TextCorrectionScreen(
         SettingsWithoutKey.RESET_KEYBOARD_DICTIONARY,
     ) else listOf(
         R.string.settings_category_correction,
+        Settings.PREF_HIT_CORRECTION,
         if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_CONFIDENCE else null,
         if (autocorrectEnabled) Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT else null,
         if (autocorrectEnabled) Settings.PREF_AUTOCORRECT_SHORTCUTS else null,
@@ -172,6 +173,11 @@ fun createCorrectionSettings(context: Context) = listOf(
         R.string.auto_cap, R.string.auto_cap_summary
     ) {
         SwitchPreference(it, Defaults.PREF_AUTO_CAP)
+    },
+    Setting(context, Settings.PREF_HIT_CORRECTION,
+        R.string.hit_correction, R.string.hit_correction_summary
+    ) {
+        SwitchPreference(it, Defaults.PREF_HIT_CORRECTION)
     },
     Setting(context, Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
         R.string.use_double_space_period, R.string.use_double_space_period_summary

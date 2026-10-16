@@ -284,6 +284,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         PointerTracker.setKeyboardActionListener(listener);
     }
 
+    /** Upward shift for key selection, capped so a tap on the key center always stays on that key. */
+    public static int hitCorrection(final int correction, final int keyHeight) {
+        return Math.min(correction, keyHeight / 5);
+    }
+
     // TODO: We should reconsider which coordinate system should be used to represent keyboard event.
     public int getKeyX(final int x) {
         return Constants.isValidCoordinate(x) ? mKeyDetector.getTouchX(x) : x;
@@ -308,6 +313,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         super.setKeyboard(keyboard);
         mKeyDetector.setKeyboard(
                 keyboard, -getPaddingLeft(), -getPaddingTop() + getVerticalCorrection());
+        mKeyDetector.setHitCorrectionY(Settings.getValues().mHitCorrection ? -hitCorrection(
+                getResources().getDimensionPixelSize(R.dimen.config_keyboard_hit_correction), keyboard.mMostCommonKeyHeight) : 0);
         PointerTracker.setKeyDetector(mKeyDetector);
         mPopupKeysKeyboardCache.clear();
 
