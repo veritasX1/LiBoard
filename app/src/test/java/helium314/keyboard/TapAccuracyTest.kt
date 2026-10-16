@@ -3,6 +3,7 @@ package helium314.keyboard
 
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
+import androidx.core.content.edit
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.Keyboard
@@ -18,6 +19,9 @@ import helium314.keyboard.keyboard.internal.UniqueKeysCache
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import org.json.JSONArray
 import org.json.JSONObject
@@ -49,8 +53,11 @@ class TapAccuracyTest {
     private val out = File("build/tippen").apply { mkdirs() }
 
     // Michelle's phone in portrait (1080 px wide, row pitch 145.7 px); detection only depends on proportions and gaps
+    // Olaf's phone (Michelle 16.10.: 1080×2400, rows 146 px apart, keys 108 px high, gaps 38 px vertical and 21–22 px
+    // horizontal): key gap 1.75 and 586 px give the same key edges to ±1 px
     private val width = 1080
-    private val height = 602
+    private val height = 586
+    private val keyGapScale = 1.75f
     private val density = 2.625f // 1080 px = 411 dp
     private val defaultDp = 6    // config_keyboard_hit_correction
     private val corrections = listOf(0, 4, defaultDp, 8, 10)
@@ -223,6 +230,8 @@ class TapAccuracyTest {
     }
 
     private fun buildKeyboard(subtype: InputMethodSubtype): Keyboard {
+        latinIME.prefs().edit { putFloat(createPrefKeyForBooleanSettings(Settings.PREF_KEY_GAP_SCALE_PREFIX, 0, 2), keyGapScale) }
+        Settings.getInstance().onSharedPreferenceChanged(latinIME.prefs(), Settings.PREF_KEY_GAP_SCALE_PREFIX)
         val layoutParams = KeyboardLayoutSet.Params()
         fun set(field: String, value: Any) = KeyboardLayoutSet.Params::class.java.getDeclaredField(field)
             .apply { isAccessible = true }.set(layoutParams, value)
