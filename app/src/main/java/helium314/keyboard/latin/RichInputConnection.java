@@ -440,6 +440,22 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return mCommittedTextBeforeComposingText.charAt(length - 2);
     }
 
+    /** Letters directly before the cursor, from the cache only (no IPC, safe on every touch). Card 77ea3c4c. */
+    public CharSequence getCachedWordBeforeCursor() {
+        final int composing = mComposingText.length();
+        int start = composing;
+        while (start > 0 && Character.isLetter(mComposingText.charAt(start - 1))) start--;
+        if (start > 0) { // the word starts inside the composing text
+            return mComposingText.subSequence(start, composing);
+        }
+        final StringBuilder committed = mCommittedTextBeforeComposingText;
+        int c = committed.length();
+        while (c > 0 && Character.isLetter(committed.charAt(c - 1))) c--;
+        final StringBuilder sb = new StringBuilder(committed.length() - c + composing);
+        sb.append(committed, c, committed.length()).append(mComposingText);
+        return sb;
+    }
+
     @Nullable public CharSequence getTextBeforeCursor(final int n, final int flags) {
         final int cachedLength = mCommittedTextBeforeComposingText.length() + mComposingText.length();
         // If we have enough characters to satisfy the request, or if we have all characters in

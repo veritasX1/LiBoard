@@ -665,7 +665,10 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             }
         }
 
+        // rollover: letters of fingers still down are typed but not yet in the text (card 77ea3c4c)
+        NextLetters.setPending(pendingText());
         final Key key = getKeyOn(x, y);
+        NextLetters.setPending("");
         mBogusMoveEventDetector.onActualDownEvent(x, y);
         if (key != null && key.isModifier()) {
             if (sInGesture) {
@@ -691,6 +694,25 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                     sTypingTimeRecorder.getLastLetterTypingTime(), getActivePointerTrackerCount());
             mGestureStrokeDrawingPoints.onDownEvent(
                     x, y, mBatchInputArbiter.getElapsedTimeSinceFirstDown(eventTime));
+        }
+    }
+
+    /** Characters of the other fingers still down, in the order they went down. */
+    private String pendingText() {
+        StringBuilder sb = null;
+        long after = Long.MIN_VALUE;
+        // few fingers at most: repeatedly pick the next oldest
+        while (true) {
+            PointerTracker next = null;
+            for (int i = 0; i < sTrackers.size(); i++) {
+                final PointerTracker t = sTrackers.get(i);
+                if (t == this || t.mCurrentKey == null || t.mCurrentKey.getCode() <= 0 || t.mDownTime <= after) continue;
+                if (next == null || t.mDownTime < next.mDownTime) next = t;
+            }
+            if (next == null) return sb == null ? "" : sb.toString();
+            if (sb == null) sb = new StringBuilder();
+            sb.appendCodePoint(next.mCurrentKey.getCode());
+            after = next.mDownTime;
         }
     }
 

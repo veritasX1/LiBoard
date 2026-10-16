@@ -86,6 +86,7 @@ fun TextCorrectionScreen(
     ) else listOf(
         R.string.settings_category_correction,
         Settings.PREF_HIT_CORRECTION,
+        Settings.PREF_PROBABLE_KEYS,
         if (autocorrectEnabled) Settings.PREF_AUTO_CORRECT_CONFIDENCE else null,
         if (autocorrectEnabled) Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT else null,
         if (autocorrectEnabled) Settings.PREF_AUTOCORRECT_SHORTCUTS else null,
@@ -178,6 +179,11 @@ fun createCorrectionSettings(context: Context) = listOf(
         R.string.hit_correction, R.string.hit_correction_summary
     ) {
         SwitchPreference(it, Defaults.PREF_HIT_CORRECTION)
+    },
+    Setting(context, Settings.PREF_PROBABLE_KEYS,
+        R.string.probable_keys, R.string.probable_keys_summary
+    ) {
+        SwitchPreference(it, Defaults.PREF_PROBABLE_KEYS)
     },
     Setting(context, Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
         R.string.use_double_space_period, R.string.use_double_space_period_summary

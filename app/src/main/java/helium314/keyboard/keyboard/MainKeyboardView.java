@@ -315,6 +315,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                 keyboard, -getPaddingLeft(), -getPaddingTop() + getVerticalCorrection());
         mKeyDetector.setHitCorrectionY(Settings.getValues().mHitCorrection ? -hitCorrection(
                 getResources().getDimensionPixelSize(R.dimen.config_keyboard_hit_correction), keyboard.mMostCommonKeyHeight) : 0);
+        mKeyDetector.setLetterPrior(NextLetters::odds);
         PointerTracker.setKeyDetector(mKeyDetector);
         mPopupKeysKeyboardCache.clear();
 

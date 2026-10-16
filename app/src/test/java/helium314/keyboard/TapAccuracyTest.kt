@@ -9,7 +9,9 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.LetterTrie
 import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.NextLetterOdds
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.UniqueKeysCache
@@ -106,6 +108,83 @@ class TapAccuracyTest {
             report.append("\n")
         }
         File(out, "BERICHT.md").writeText(report.toString())
+        println(report)
+    }
+
+    /**
+     * Step 2: invisible hit zones from the next-letter probability, on top of step 1 (6 dp).
+     * The word so far is what the detector actually typed (mistakes carry over), like on the phone.
+     * More variants for tuning: build/tippen/varianten.txt, one "core,sigma,alpha,floor" per line.
+     */
+    @Test fun measureProbableKeys() {
+        assumeTrue("no tap sequences in $dir", dir.isDirectory)
+        val dict = File("src/main/assets/dicts/main_de.dict")
+        assumeTrue("no dictionary at ${dict.absolutePath}", dict.isFile)
+        var start = System.nanoTime()
+        val trie = LetterTrie.fromDictionary(dict.readBytes())!!
+        val buildMs = (System.nanoTime() - start) / 1_000_000
+        val keyboard = buildKeyboard(SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.GERMANY, "qwertz+", true))
+        val geometry = Geometry(keyboard)
+        val detector = KeyDetector().apply { setKeyboard(keyboard, 0f, 0f) }
+        detector.setHitCorrectionY(-MainKeyboardView.hitCorrection((defaultDp * density).roundToInt(), keyboard.mMostCommonKeyHeight))
+        val word = StringBuilder()
+        var queries = 0L; var queryNs = 0L
+        val prior = KeyDetector.LetterPrior {
+            val t = System.nanoTime()
+            val node = trie.node(word)
+            queryNs += System.nanoTime() - t; queries++
+            if (node < 0) null else NextLetterOdds(trie, node)
+        }
+        val defaults = floatArrayOf(KeyDetector.sCore, KeyDetector.sSigma, KeyDetector.sAlpha, KeyDetector.sFloor)
+        // variants: name to (core, sigma, alpha, floor); null = step 2 off
+        val variants = linkedMapOf<String, FloatArray?>("aus" to null, "Standard" to defaults)
+        File(out, "varianten.txt").takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() }?.forEach { v ->
+            variants[v.trim()] = v.trim().split(",").map { it.toFloat() }.toFloatArray()
+        }
+        val report = StringBuilder("# Schritt 2: Trefferzonen nach Wahrscheinlichkeit (Karte 77ea3c4c)\n\n")
+        report.append("Wörterbuch main_de: ${trie.nodes} Knoten, gebaut in $buildMs ms. Ausgleich $defaultDp dp immer an.\n")
+        report.append("Varianten (Kern, Streuung, Gewicht, Untergrenze): ${variants.entries.joinToString { "${it.key} = ${it.value?.joinToString("/") ?: "-"}" }}\n\n")
+        for (name in listOf("de", "en")) {
+            report.append("## $name: Tipps auf der falschen Taste / Wörter mit Fehler\n\n")
+            report.append("| Folge | Tipps | Wörter | ${variants.keys.joinToString(" | ")} |\n|---|---|---|${variants.keys.joinToString("") { "---|" }}\n")
+            File(dir, "folgen-$name").listFiles { f -> f.name.endsWith(".json") }!!.sorted().forEach { file ->
+                val sentences = JSONObject(file.readText()).getJSONArray("saetze")
+                val cells = variants.map { (vname, v) ->
+                    detector.setLetterPrior(if (v == null) null else prior)
+                    if (v != null) { KeyDetector.sCore = v[0]; KeyDetector.sSigma = v[1]; KeyDetector.sAlpha = v[2]; KeyDetector.sFloor = v[3] }
+                    var taps = 0; var miss = 0; var words = 0; var wrongWords = 0
+                    val misses = StringBuilder()
+                    for (s in 0 until sentences.length()) {
+                        val tapsJson = sentences.getJSONObject(s).getJSONArray("tipps")
+                        word.setLength(0)
+                        var wordWrong = false
+                        fun endWord() { if (word.isNotEmpty()) { words++; if (wordWrong) wrongWords++ }; word.setLength(0); wordWrong = false }
+                        for (t in 0 until tapsJson.length()) {
+                            val tap = tapsJson.getJSONObject(t)
+                            val wanted = tap.getString("taste")
+                            val target = geometry.find(wanted) ?: continue
+                            taps++
+                            val hit = detector.detectHitKey(geometry.px(tap.getDouble("x")), geometry.py(tap.getDouble("y")))
+                            if (hit !== target) {
+                                miss++; wordWrong = true
+                                misses.append("$s/$t „$word“ + $wanted → ${hit.name()}\n")
+                            }
+                            val code = hit?.code ?: 0
+                            if (code > 0 && Character.isLetter(code)) word.appendCodePoint(Character.toLowerCase(code))
+                            else if (code != KeyCode.SHIFT) endWord()
+                        }
+                        endWord()
+                    }
+                    File(out, "schritt2-$name-${file.nameWithoutExtension}-$vname.txt").writeText(misses.toString())
+                    Triple(taps, words, "%.1f %% / %d".format(Locale.GERMAN, 100.0 * miss / taps, wrongWords))
+                }
+                report.append("| ${file.nameWithoutExtension} | ${cells[0].first} | ${cells[0].second} | ${cells.joinToString(" | ") { it.third }} |\n")
+            }
+            report.append("\n")
+        }
+        KeyDetector.sCore = defaults[0]; KeyDetector.sSigma = defaults[1]; KeyDetector.sAlpha = defaults[2]; KeyDetector.sFloor = defaults[3]
+        report.append("Abfrage des Wörterbuchs: ${queries} Mal, im Mittel ${"%.1f".format(Locale.GERMAN, queryNs / 1000.0 / queries.coerceAtLeast(1))} µs.\n")
+        File(out, "SCHRITT2.md").writeText(report.toString())
         println(report)
     }
 

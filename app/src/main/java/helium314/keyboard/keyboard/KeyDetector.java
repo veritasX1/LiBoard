@@ -17,6 +17,22 @@ public class KeyDetector {
     private int mCorrectionX;
     private int mCorrectionY;
     private int mHitCorrectionY;
+    private LetterPrior mLetterPrior;
+
+    /** Card 77ea3c4c step 2: odds of the next letter for the current word, or null without a language model. */
+    public interface LetterPrior {
+        NextLetterOdds odds();
+    }
+
+    // Tuned with TapAccuracyTest on Michelle's tap sequences; see the card for the numbers.
+    /** Half size of the fixed core, as a fraction of the key: a touch in there always stays on that key. */
+    public static float sCore = 0.25f;
+    /** Spread of touches around the key center, as a fraction of the key size. */
+    public static float sSigma = 0.4f;
+    /** Weight of the language model against geometry. */
+    public static float sAlpha = 0.5f;
+    /** Lowest probability a letter can get, so unknown words stay typeable. */
+    public static float sFloor = 0.005f;
 
     public KeyDetector() {
         this(0.0f /* keyHysteresisDistance */, 0.0f /* keyHysteresisDistanceForSlidingModifier */);
@@ -74,6 +90,10 @@ public class KeyDetector {
         return mHitCorrectionY;
     }
 
+    public void setLetterPrior(final LetterPrior letterPrior) {
+        mLetterPrior = letterPrior;
+    }
+
     public Keyboard getKeyboard() {
         return mKeyboard;
     }
@@ -115,6 +135,57 @@ public class KeyDetector {
                 primaryKey = key;
             }
         }
+        if (mLetterPrior != null && isLetter(primaryKey)) {
+            return preferProbableLetter(primaryKey, touchX, touchY);
+        }
         return primaryKey;
+    }
+
+    private static boolean isLetter(final Key key) {
+        return key != null && key.getCode() > 0 && Character.isLetter(key.getCode());
+    }
+
+    /**
+     * Invisible hit zones like Apple's (US 8,232,973; Gunawardana et al., IUI 2010): outside the fixed core of the
+     * touched key, a neighbouring letter wins if it is much more likely to come next. Visible keys never change.
+     * Only letters take part, so Enter, Delete, Shift, "123" and space are never hit through an enlarged zone.
+     * A neighbour's zone reaches at most into the touched key's half facing it, and never into the core.
+     */
+    private Key preferProbableLetter(final Key primary, final int x, final int y) {
+        final float w = primary.getWidth();
+        final float h = primary.getHeight();
+        final float cx = primary.getX() + w / 2f;
+        final float cy = primary.getY() + h / 2f;
+        final float dx = (x - cx) / w;
+        final float dy = (y - cy) / h;
+        if (Math.abs(dx) <= sCore && Math.abs(dy) <= sCore) {
+            return primary;
+        }
+        final NextLetterOdds odds = mLetterPrior.odds();
+        if (odds == null) {
+            return primary;
+        }
+        final float twoSigmaSquared = 2 * sSigma * sSigma;
+        Key best = primary;
+        float bestScore = -(dx * dx + dy * dy) / twoSigmaSquared + sAlpha * odds.logOf(primary.getCode(), sFloor);
+        for (final Key key : mKeyboard.getNearestKeys(x, y)) {
+            if (key == primary || !isLetter(key)) {
+                continue;
+            }
+            final float nx = (key.getX() + key.getWidth() / 2f - cx) / w;
+            final float ny = (key.getY() + key.getHeight() / 2f - cy) / h;
+            // direct neighbours only, and the touch must lie in the touched key's half facing that neighbour
+            if (Math.abs(nx) > 1.6f || Math.abs(ny) > 1.6f || dx * nx + dy * ny <= 0) {
+                continue;
+            }
+            final float ex = dx - nx;
+            final float ey = dy - ny;
+            final float score = -(ex * ex + ey * ey) / twoSigmaSquared + sAlpha * odds.logOf(key.getCode(), sFloor);
+            if (score > bestScore) {
+                bestScore = score;
+                best = key;
+            }
+        }
+        return best;
     }
 }

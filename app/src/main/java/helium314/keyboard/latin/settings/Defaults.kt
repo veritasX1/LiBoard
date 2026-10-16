@@ -75,6 +75,7 @@ object Defaults {
     const val PREF_KEY_USE_PERSONALIZED_DICTS = true
     const val PREF_KEY_USE_DOUBLE_SPACE_PERIOD = true
     const val PREF_HIT_CORRECTION = true   // LiBoard: card 77ea3c4c
+    const val PREF_PROBABLE_KEYS = true    // LiBoard: card 77ea3c4c step 2
     const val PREF_BLOCK_POTENTIALLY_OFFENSIVE = true
     const val PREF_SHOW_LANGUAGE_SWITCH_KEY = false
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"

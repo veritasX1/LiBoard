@@ -10,6 +10,7 @@ import android.content.Context
 import android.provider.UserDictionary
 import android.util.LruCache
 import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.keyboard.NextLetters
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.DictionaryFacilitator.DictionaryInitializationListener
 import helium314.keyboard.latin.NgramContext.WordInfo
@@ -157,6 +158,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             dictionaryGroups = newDictionaryGroups
             if (hasAtLeastOneUninitializedMainDictionary()) {
                 asyncReloadUninitializedMainDictionaries(context, locales, listener)
+            } else {
+                scope.launch { locales.firstOrNull()?.let { NextLetters.load(context, it) } } // language may have changed
             }
         }
 
@@ -255,6 +258,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
                 listener?.onUpdateMainDictionaryAvailability(hasAtLeastOneInitializedMainDictionary())
                 latchForWaitingLoadingMainDictionary.countDown()
+                locales.firstOrNull()?.let { NextLetters.load(context, it) } // after the dictionaries, not delaying them
             } catch (e: Throwable) {
                 Log.e(TAG, "could not initialize main dictionaries for $locales", e)
             }

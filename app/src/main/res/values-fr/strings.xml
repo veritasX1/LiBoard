@@ -28,6 +28,8 @@
     <string name="add_to_personal_dictionary_summary">Enregistre les mots appris dans le dictionnaire personnel de l’appareil</string>
     <string name="hit_correction">Compenser la frappe</string>
     <string name="hit_correction_summary">Tient compte du fait que le pouce touche en général un peu sous le centre de la touche</string>
+    <string name="probable_keys">Privilégier les lettres probables</string>
+    <string name="probable_keys_summary">Au bord d’une touche, la lettre la plus probable dans le mot l’emporte. Le centre d’une touche reste toujours cette touche</string>
     <string name="use_double_space_period">Raccourci « . »</string>
     <string name="use_double_space_period_summary">Toucher deux fois la barre d’espace insère un point suivi d’une espace</string>
     <string name="auto_cap">Majuscules automatiques</string>

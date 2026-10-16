@@ -107,6 +107,8 @@
     <!-- Option name for enabling or disabling the double-space period feature that lets double tap on spacebar insert a period followed by a space -->
     <string name="hit_correction">Touch correction</string>
     <string name="hit_correction_summary">Allows for your thumb usually landing slightly below the center of a key</string>
+    <string name="probable_keys">Prefer likely letters</string>
+    <string name="probable_keys_summary">At the edge of a key, the letter more likely to come next in the word wins. The center of a key always stays that key</string>
     <string name="use_double_space_period">“.” Shortcut</string>
     <!-- Description for option enabling or disabling the double-space period feature that lets double tap on spacebar insert a period followed by a space -->
     <string name="use_double_space_period_summary">Double-tapping the space bar inserts a period followed by a space</string>
