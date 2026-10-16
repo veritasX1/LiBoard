@@ -43,6 +43,15 @@ class LetterTrie private constructor(
         return if (c < 0) 0f else weight[c] / weight[node]
     }
 
+    /** Probability that the word ends after [node]; 0 at the root and for prefixes no frequent word starts with. */
+    fun endProbability(node: Int): Float {
+        if (node <= 0) return 0f
+        var children = 0f
+        val first = firstChild[node]
+        for (i in first until first + (childCount[node].toInt() and 0xFF)) children += weight[i]
+        return ((weight[node] - children) / weight[node]).coerceAtLeast(0f)
+    }
+
     private fun child(node: Int, c: Char): Int {
         val first = firstChild[node]
         for (i in first until first + (childCount[node].toInt() and 0xFF)) {
@@ -184,6 +193,7 @@ class LetterTrie private constructor(
 class NextLetterOdds(private val trie: LetterTrie, private val node: Int) {
     fun of(codePoint: Int) = trie.probability(node, codePoint)
     fun logOf(codePoint: Int, floor: Float) = ln(of(codePoint).coerceAtLeast(floor))
+    fun ofWordEnd() = trie.endProbability(node)
 }
 
 /**

@@ -128,6 +128,33 @@ class ProbableKeysTest {
         for (dy in listOf(1, 2, 10, 11)) assertEquals(space, d.detectHitKey(cx(space).toInt(), space.y + dy), "space top + $dy")
     }
 
+    /**
+     * Michelle 16.10. (0.1.5): 3 px above the visible top of space became "v". The lower half of that gap is space if the
+     * word more likely ends than goes on with the letter above; the upper half and a keyboard without model stay a letter.
+     */
+    @Test fun gapAboveSpaceFollowsWordEnd() {
+        val space = keyboard.getKey(' '.code)!!
+        val gap = keyboard.mVerticalGap
+        val x = cx(space).toInt()
+        val above = detector(null).detectHitKey(x, space.y - gap + 1)!!
+        assertTrue(above.isLetter(), "above space: ${above.code}")
+        val letter = String(Character.toChars(above.code))
+        fun model(endWeight: Double, letterWeight: Double): KeyDetector.LetterPrior {
+            val trie = LetterTrie.fromWords(listOf("ab" to endWeight, "ab$letter" to letterWeight))
+            return KeyDetector.LetterPrior { NextLetterOdds(trie, trie.node("ab")) }
+        }
+        val correction = -MainKeyboardView.hitCorrection(16, keyboard.mMostCommonKeyHeight)
+        val wordEnds = detector(model(10.0, 1.0)).apply { setHitCorrectionY(correction) }
+        val wordGoesOn = detector(model(1.0, 10.0)).apply { setHitCorrectionY(correction) }
+        val plain = detector(null).apply { setHitCorrectionY(correction) }
+        for (dy in listOf(1, 3, gap / 2 - 1)) {
+            assertEquals(space, wordEnds.detectHitKey(x, space.y - dy), "word ends, space top - $dy")
+            assertEquals(above, wordGoesOn.detectHitKey(x, space.y - dy), "word goes on, space top - $dy")
+            assertEquals(above, plain.detectHitKey(x, space.y - dy), "no model, space top - $dy")
+        }
+        for (dy in listOf(gap / 2 + 2, gap - 1)) assertEquals(above, wordEnds.detectHitKey(x, space.y - dy), "upper half, space top - $dy")
+    }
+
     /** Step 3: which letters of [word] count as surely tapped, tapping each key at (center + [offset] × key size). */
     private fun KeyDetector.sure(word: String, offset: Map<Int, Float> = emptyMap()) = word.codePoints().toArray().let { cps ->
         BooleanArray(cps.size) { i ->

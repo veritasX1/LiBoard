@@ -121,7 +121,7 @@ public class KeyDetector implements SureTaps.Keys {
         // upper edge (shifted up by the hit correction) or forwarded from the lower band of the strip
         final int rawY = Math.max(getTouchY(y), mKeyboard.mTopPadding);
         final int correctedY = Math.max(getTouchY(y) + mHitCorrectionY, mKeyboard.mTopPadding);
-        final Key rawKey = findKey(touchX, rawY);
+        final Key rawKey = spaceOwningGap(touchX, rawY, findKey(touchX, rawY));
         // The hit correction only moves between letters (Michelle 16.10.): a tap visibly on space, Shift, Delete,
         // "123", emoji or Enter stays that key, and a tap on a letter never becomes one of them.
         final Key correctedKey = correctedY == rawY ? rawKey : findKey(touchX, correctedY);
@@ -133,6 +133,28 @@ public class KeyDetector implements SureTaps.Keys {
             return preferProbableLetter(primaryKey, touchX, touchY);
         }
         return primaryKey;
+    }
+
+    /**
+     * The gap between two rows belongs to the hitbox of the key above. Its lower half goes to the space bar below if the
+     * word is more likely to end here than to go on with the letter above (Michelle 16.10.: 3 px above the visible top
+     * of space became "v", a lost space glues two words). Without language model nothing changes: half the gap for
+     * space turned "n" into a space more often than it saved one (TapAccuracyTest).
+     */
+    private Key spaceOwningGap(final int touchX, final int touchY, final Key key) {
+        if (key == null || mLetterPrior == null || !isLetter(key) || touchY < key.getY() + key.getHeight()) {
+            return key; // visibly on the key
+        }
+        final int gapBottom = key.getHitBox().bottom;
+        if (2 * touchY < key.getY() + key.getHeight() + gapBottom) {
+            return key; // upper half of the gap
+        }
+        final Key below = findKey(touchX, gapBottom);
+        if (below == null || below.getCode() != Constants.CODE_SPACE) {
+            return key;
+        }
+        final NextLetterOdds odds = mLetterPrior.odds();
+        return odds != null && odds.ofWordEnd() > odds.of(key.getCode()) ? below : key;
     }
 
     private Key findKey(final int touchX, final int touchY) {
