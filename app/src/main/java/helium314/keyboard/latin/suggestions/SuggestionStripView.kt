@@ -31,6 +31,7 @@ import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -300,6 +301,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         listener = newListener
         moreSuggestionsView.listener = newListener
         moreSuggestionsView.mainKeyboardView = inputView.findViewById(R.id.keyboard_view)
+        keyboardView = moreSuggestionsView.mainKeyboardView
     }
 
     // LiBoard: "Done" / "Fertig" / "OK" follows the keyboard's language like the space bar,
@@ -413,6 +415,32 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     override fun dispatchPopulateAccessibilityEvent(event: AccessibilityEvent): Boolean {
         // Don't populate accessibility event with suggested words and voice key.
+        return true
+    }
+
+    private var keyboardView: MainKeyboardView? = null
+    private var forwardingToKeyboard = false
+    private val keyboardBand = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, KEYBOARD_BAND_DP, resources.displayMetrics)
+
+    /**
+     * LiBoard (Befund dbf9274c): the lower band of the strip belongs to the keyboard, as on the iPhone – a tap
+     * just above the top row types its letter instead of inserting a whole suggestion. Also for a second finger
+     * while the first is still down (split touch), since each finger starts with its own ACTION_DOWN here.
+     */
+    override fun dispatchTouchEvent(motionEvent: MotionEvent): Boolean {
+        val keys = keyboardView
+        if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN)
+            forwardingToKeyboard = keys != null && keys.isShown && keys.keyboard != null
+                    && !isShowingMoreSuggestionPanel && motionEvent.y >= height - keyboardBand
+        if (!forwardingToKeyboard || keys == null) return super.dispatchTouchEvent(motionEvent)
+        val from = IntArray(2).also { getLocationOnScreen(it) }
+        val to = IntArray(2).also { keys.getLocationOnScreen(it) }
+        val forwarded = MotionEvent.obtain(motionEvent)
+        forwarded.offsetLocation((from[0] - to[0]).toFloat(), (from[1] - to[1]).toFloat())
+        keys.dispatchTouchEvent(forwarded)
+        forwarded.recycle()
+        if (motionEvent.actionMasked == MotionEvent.ACTION_UP || motionEvent.actionMasked == MotionEvent.ACTION_CANCEL)
+            forwardingToKeyboard = false
         return true
     }
 
@@ -651,6 +679,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         @JvmField
         var DEBUG_SUGGESTIONS = false
         private const val DEBUG_INFO_TEXT_SIZE_IN_DIP = 6.5f
+        /** Lower band of the strip that belongs to the keyboard (Befund dbf9274c), a fifth of the 40 dp strip. */
+        private const val KEYBOARD_BAND_DP = 8f
         private val TAG = SuggestionStripView::class.java.simpleName
     }
 }

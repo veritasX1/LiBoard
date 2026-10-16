@@ -284,6 +284,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         PointerTracker.setKeyboardActionListener(listener);
     }
 
+    /** Card 77ea3c4c step 3: the autocorrection asks which letters were tapped surely. */
+    public KeyDetector getKeyDetector() {
+        return mKeyDetector;
+    }
+
     /** Upward shift for key selection, capped so a tap on the key center always stays on that key. */
     public static int hitCorrection(final int correction, final int keyHeight) {
         return Math.min(correction, keyHeight / 5);

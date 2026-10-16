@@ -8,6 +8,7 @@ package helium314.keyboard.latin
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.getEmojiDefaultVersion
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.common.ComposedData
@@ -92,7 +93,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
 
-        val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
+        val (allowsToBeAutoCorrected, hasAutoCorrectionByScore) = shouldBeAutoCorrected(
             trailingSingleQuotesCount,
             capitalizedTypedWord,
             suggestionsContainer.firstOrNull(),
@@ -109,6 +110,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo
         )
+        val hasAutoCorrection = hasAutoCorrectionByScore
+            && !undoesSureTaps(wordComposer, (suggestionsContainer.firstOrNull() ?: suggestionResults.first()).mWord)
         val typedWordInfo = SuggestedWordInfo(typedWordString, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.mSourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
             SuggestedWordInfo.NOT_AN_INDEX , SuggestedWordInfo.NOT_A_CONFIDENCE)
@@ -152,6 +155,19 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val isTypedWordValid = firstOccurrenceOfTypedWordInSuggestions > -1 || (!resultsArePredictions && !allowsToBeAutoCorrected)
         return SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, typedWordInfo,
             isTypedWordValid, hasAutoCorrection || correctToCapitalizedWord, false, inputStyle, sequenceNumber)
+    }
+
+    /** Card 77ea3c4c step 3: the correction would replace or drop a letter tapped inside the core of its key. */
+    private fun undoesSureTaps(wordComposer: WordComposer, correction: String): Boolean {
+        if (!Settings.getValues().mSureTaps || wordComposer.isBatchMode) return false
+        val detector = KeyboardSwitcher.getInstance().mainKeyboardView?.keyDetector ?: return false
+        val typed = wordComposer.typedWord
+        val pointers = wordComposer.inputPointers
+        val xs = pointers.xCoordinates
+        val ys = pointers.yCoordinates
+        val codePoints = typed.codePoints().toArray()
+        val sure = BooleanArray(codePoints.size) { it < pointers.pointerSize && detector.isSureTap(codePoints[it], xs[it], ys[it]) }
+        return SureTaps.vetoes(typed, sure, correction, detector)
     }
 
     // returns [allowsToBeAutoCorrected, hasAutoCorrection]

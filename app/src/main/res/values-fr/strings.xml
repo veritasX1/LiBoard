@@ -30,6 +30,8 @@
     <string name="hit_correction_summary">Tient compte du fait que le pouce touche en général un peu sous le centre de la touche</string>
     <string name="probable_keys">Privilégier les lettres probables</string>
     <string name="probable_keys_summary">Au bord d’une touche, la lettre la plus probable dans le mot l’emporte. Le centre d’une touche reste toujours cette touche</string>
+    <string name="sure_taps">Garder les lettres tapées avec précision</string>
+    <string name="sure_taps_summary">Une lettre tapée au centre de sa touche n’est pas modifiée par la correction automatique, la suggestion reste dans la barre</string>
     <string name="use_double_space_period">Raccourci « . »</string>
     <string name="use_double_space_period_summary">Toucher deux fois la barre d’espace insère un point suivi d’une espace</string>
     <string name="auto_cap">Majuscules automatiques</string>

@@ -24,6 +24,8 @@
     <string name="hit_correction_summary">Berücksichtigt, dass der Daumen meist etwas unter der Tastenmitte aufsetzt</string>
     <string name="probable_keys">Wahrscheinliche Buchstaben bevorzugen</string>
     <string name="probable_keys_summary">Am Rand einer Taste zählt der Buchstabe, der im Wort eher folgt. Die Tastenmitte bleibt immer die Taste</string>
+    <string name="sure_taps">Sicher Getipptes stehen lassen</string>
+    <string name="sure_taps_summary">Ein Buchstabe, der mitten auf seine Taste getippt wurde, wird von der Autokorrektur nicht geändert. Der Vorschlag bleibt in der Leiste</string>
     <string name="use_double_space_period">Kurzbefehl „.“</string>
     <string name="use_double_space_period_summary">Doppeltippen auf die Leertaste fügt einen Punkt und ein Leerzeichen ein</string>
     <string name="auto_cap">Automatische Großschreibung</string>

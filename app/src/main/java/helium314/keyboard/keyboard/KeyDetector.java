@@ -6,10 +6,13 @@
 
 package helium314.keyboard.keyboard;
 
+import helium314.keyboard.latin.SureTaps;
+import helium314.keyboard.latin.common.Constants;
+
 /**
  * This class handles key detection.
  */
-public class KeyDetector {
+public class KeyDetector implements SureTaps.Keys {
     private final int mKeyHysteresisDistanceSquared;
     private final int mKeyHysteresisDistanceForSlidingModifierSquared;
 
@@ -114,7 +117,9 @@ public class KeyDetector {
             return null;
         }
         final int touchX = getTouchX(x);
-        final int touchY = getTouchY(y) + mHitCorrectionY;
+        // LiBoard (Befund dbf9274c): everything above the top row belongs to the top row – a tap at its
+        // upper edge (shifted up by the hit correction) or forwarded from the lower band of the strip
+        final int touchY = Math.max(getTouchY(y) + mHitCorrectionY, mKeyboard.mTopPadding);
 
         int minDistance = Integer.MAX_VALUE;
         Key primaryKey = null;
@@ -139,6 +144,54 @@ public class KeyDetector {
             return preferProbableLetter(primaryKey, touchX, touchY);
         }
         return primaryKey;
+    }
+
+    /**
+     * Card 77ea3c4c step 3: was this letter tapped surely, i.e. inside the core of its key (after the hit
+     * correction)? [x], [y] are touch coordinates as stored in the word composer. The case of [code] may
+     * differ from the current keyboard, so both cases are looked up.
+     */
+    public boolean isSureTap(final int code, final int x, final int y) {
+        if (mKeyboard == null || !Constants.isValidCoordinate(x) || !Constants.isValidCoordinate(y)) {
+            return false;
+        }
+        final Key key = findEitherCase(code);
+        if (key == null) {
+            return false;
+        }
+        final int touchY = Math.max(y + mHitCorrectionY, mKeyboard.mTopPadding);
+        final float dx = (x - (key.getX() + key.getWidth() / 2f)) / key.getWidth();
+        final float dy = (touchY - (key.getY() + key.getHeight() / 2f)) / key.getHeight();
+        return Math.abs(dx) <= sCore && Math.abs(dy) <= sCore;
+    }
+
+    /** Card 77ea3c4c step 3: keys [a] and [b] touch each other on the current keyboard (gap under half a key). */
+    @Override
+    public boolean areNeighbours(final int a, final int b) {
+        if (mKeyboard == null) {
+            return false;
+        }
+        final Key ka = findEitherCase(a);
+        final Key kb = findEitherCase(b);
+        if (ka == null || kb == null || ka == kb) {
+            return false;
+        }
+        final int unit = mKeyboard.mMostCommonKeyWidth / 2;
+        final int gapX = Math.max(0, Math.max(ka.getX(), kb.getX()) - Math.min(ka.getX() + ka.getWidth(), kb.getX() + kb.getWidth()));
+        final int gapY = Math.max(0, Math.max(ka.getY(), kb.getY()) - Math.min(ka.getY() + ka.getHeight(), kb.getY() + kb.getHeight()));
+        return gapX < unit && gapY < unit;
+    }
+
+    @Override
+    public boolean hasKey(final int code) {
+        return mKeyboard != null && findEitherCase(code) != null;
+    }
+
+    private Key findEitherCase(final int code) {
+        Key key = mKeyboard.getKey(code);
+        if (key == null) key = mKeyboard.getKey(Character.toLowerCase(code));
+        if (key == null) key = mKeyboard.getKey(Character.toUpperCase(code));
+        return key;
     }
 
     private static boolean isLetter(final Key key) {

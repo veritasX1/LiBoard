@@ -8,12 +8,14 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.LetterTrie
 import helium314.keyboard.keyboard.NextLetterOdds
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.UniqueKeysCache
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.SureTaps
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import org.junit.runner.RunWith
@@ -25,6 +27,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -91,6 +94,47 @@ class ProbableKeysTest {
             }
         }
         assertTrue(changed > 0, "the language model never changed anything")
+    }
+
+    /** Befund dbf9274c: the top edge of the top row, and a tap just above it, stay on the key – also with hit correction. */
+    @Test fun topRowReachesUpToTheStrip() {
+        val d = detector(null)
+        d.setHitCorrectionY(-MainKeyboardView.hitCorrection(16, keyboard.mMostCommonKeyHeight)) // 6 dp at 2.625
+        val top = keyboard.sortedKeys.filter { !it.isSpacer && it.y == keyboard.sortedKeys.minOf { k -> k.y } }
+        assertTrue(top.size >= 10, "top row: ${top.size} keys")
+        for (key in top) for (y in listOf(key.y + 1, key.y - 1, key.y - 30)) {
+            assertEquals(key, d.detectHitKey(cx(key).toInt(), y), "${key.label} at y $y (row top ${key.y})")
+        }
+    }
+
+    /** Step 3: which letters of [word] count as surely tapped, tapping each key at (center + [offset] × key size). */
+    private fun KeyDetector.sure(word: String, offset: Map<Int, Float> = emptyMap()) = word.codePoints().toArray().let { cps ->
+        BooleanArray(cps.size) { i ->
+            val k = keyboard.getKey(cps[i]) ?: keyboard.getKey(Character.toLowerCase(cps[i]))!!
+            val o = offset[i] ?: 0f
+            isSureTap(cps[i], (cx(k) + o * k.width).toInt(), cy(k).toInt())
+        }
+    }
+
+    @Test fun sureTapsAreNotTreatedAsTypos() {
+        val d = detector(null)
+        d.setHitCorrectionY(-MainKeyboardView.hitCorrection(16, keyboard.mMostCommonKeyHeight))
+        // Befund 5542ee71: u → ü has its own key on qwertz+, and the doubled r is dropped
+        assertTrue(SureTaps.vetoes("schnurrt", d.sure("schnurrt"), "schnürt", d))
+        assertTrue(SureTaps.vetoes("Schnurrt", d.sure("Schnurrt"), "Schnürt", d))
+        // TESTPLAN Abnahme 5: never split a word typed surely
+        assertTrue(SureTaps.vetoes("umbrechen", d.sure("umbrechen"), "um brechen", d))
+        // a surely tapped p is meant, its neighbour o is not a typo fix …
+        assertTrue(SureTaps.vetoes("hallp", d.sure("hallp"), "hallo", d))
+        // … but at the edge of the key it may well have been the o
+        assertFalse(SureTaps.vetoes("hallp", d.sure("hallp", mapOf(4 to -0.4f)), "hallo", d))
+        // spelling stays correctable: t and d are no neighbours, and forgotten letters may be added
+        assertFalse(SureTaps.vetoes("Standart", d.sure("Standart"), "Standard", d))
+        assertFalse(SureTaps.vetoes("Wasserkoher", d.sure("Wasserkoher"), "Wasserkocher", d))
+        // accents without their own key stay correctable (é is only on long press)
+        assertFalse(SureTaps.vetoes("cafe", d.sure("cafe"), "café", d))
+        // nothing typed surely → no veto
+        assertFalse(SureTaps.vetoes("hallp", BooleanArray(5), "hallo", d))
     }
 
     @Test fun readsTheMainDictionary() {

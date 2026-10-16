@@ -29,7 +29,6 @@ import kotlin.Unit;
 public final class InputView extends FrameLayout {
     private final Rect mInputViewRect = new Rect();
     private MainKeyboardView mMainKeyboardView;
-    private KeyboardTopPaddingForwarder mKeyboardTopPaddingForwarder;
     private MoreSuggestionsViewCanceler mMoreSuggestionsViewCanceler;
     private MotionEventForwarder<?, ?> mActiveForwarder;
 
@@ -43,15 +42,9 @@ public final class InputView extends FrameLayout {
         final SuggestionStripView suggestionStripView =
                 findViewById(R.id.suggestion_strip_view);
         mMainKeyboardView = findViewById(R.id.keyboard_view);
-        mKeyboardTopPaddingForwarder = new KeyboardTopPaddingForwarder(
-                mMainKeyboardView, suggestionStripView);
         mMoreSuggestionsViewCanceler = new MoreSuggestionsViewCanceler(
                 mMainKeyboardView, suggestionStripView);
         ViewKt.doOnNextLayout(this, this::onNextLayout);
-    }
-
-    public void setKeyboardTopPadding(final int keyboardTopPadding) {
-        mKeyboardTopPaddingForwarder.setKeyboardTopPadding(keyboardTopPadding);
     }
 
     @Override
@@ -73,12 +66,8 @@ public final class InputView extends FrameLayout {
         final int x = (int)me.getX(index) + rect.left;
         final int y = (int)me.getY(index) + rect.top;
 
-        // The touch events that hit the top padding of keyboard should be forwarded to
-        // {@link SuggestionStripView}.
-        if (mKeyboardTopPaddingForwarder.onInterceptTouchEvent(x, y, me)) {
-            mActiveForwarder = mKeyboardTopPaddingForwarder;
-            return true;
-        }
+        // LiBoard (Befund dbf9274c): the top padding of the keyboard belongs to the keyboard, it is no
+        // longer forwarded to the {@link SuggestionStripView} (a near miss above the top row picked a word).
 
         // To cancel {@link MoreSuggestionsView}, we should intercept a touch event to
         // {@link MainKeyboardView} and dismiss the {@link MoreSuggestionsView}.
@@ -190,48 +179,6 @@ public final class InputView extends FrameLayout {
             mReceiverView.dispatchTouchEvent(me);
             onForwardingEvent(me);
             return true;
-        }
-    }
-
-    /**
-     * This class forwards {@link MotionEvent}s happened in the top padding of
-     * {@link MainKeyboardView} to {@link SuggestionStripView}.
-     */
-    private static class KeyboardTopPaddingForwarder
-            extends MotionEventForwarder<MainKeyboardView, SuggestionStripView> {
-        private int mKeyboardTopPadding;
-
-        public KeyboardTopPaddingForwarder(final MainKeyboardView mainKeyboardView,
-                final SuggestionStripView suggestionStripView) {
-            super(mainKeyboardView, suggestionStripView);
-        }
-
-        public void setKeyboardTopPadding(final int keyboardTopPadding) {
-            mKeyboardTopPadding = keyboardTopPadding;
-        }
-
-        private boolean isInKeyboardTopPadding(final int y) {
-            return y < mEventSendingRect.top + mKeyboardTopPadding;
-        }
-
-        @Override
-        protected boolean needsToForward(final int x, final int y) {
-            // Forwarding an event only when {@link MainKeyboardView} is visible.
-            // Because the visibility of {@link MainKeyboardView} is controlled by its parent
-            // view in {@link KeyboardSwitcher#setMainKeyboardFrame()}, we should check the
-            // visibility of the parent view.
-            final View mainKeyboardFrame = (View)mSenderView.getParent();
-            return mainKeyboardFrame.getVisibility() == View.VISIBLE && isInKeyboardTopPadding(y);
-        }
-
-        @Override
-        protected int translateY(final int y) {
-            final int translatedY = super.translateY(y);
-            if (isInKeyboardTopPadding(y)) {
-                // The forwarded event should have coordinates that are inside of the target.
-                return Math.min(translatedY, mEventReceivingRect.height() - 1);
-            }
-            return translatedY;
         }
     }
 

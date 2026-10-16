@@ -82,6 +82,7 @@ public class SettingsValues {
     public final boolean mUseDoubleSpacePeriod;
     public final boolean mHitCorrection;
     public final boolean mProbableKeys;
+    public final boolean mSureTaps;
     public final boolean mBlockPotentiallyOffensive;
     public final KeyboardActionListener.SwipeAction mSpaceSwipeHorizontal;
     public final KeyboardActionListener.SwipeAction mSpaceSwipeVertical;
@@ -221,6 +222,7 @@ public class SettingsValues {
         mBlockPotentiallyOffensive = prefs.getBoolean(Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE, Defaults.PREF_BLOCK_POTENTIALLY_OFFENSIVE);
         mHitCorrection = prefs.getBoolean(Settings.PREF_HIT_CORRECTION, Defaults.PREF_HIT_CORRECTION);
         mProbableKeys = prefs.getBoolean(Settings.PREF_PROBABLE_KEYS, Defaults.PREF_PROBABLE_KEYS);
+        mSureTaps = prefs.getBoolean(Settings.PREF_SURE_TAPS, Defaults.PREF_SURE_TAPS);
         mUrlDetectionEnabled = prefs.getBoolean(Settings.PREF_URL_DETECTION, Defaults.PREF_URL_DETECTION);
         mAutoCorrectionEnabledPerUserSettings = prefs.getBoolean(Settings.PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION);
         mAutoCorrectEnabled = mAutoCorrectionEnabledPerUserSettings
@@ -435,6 +437,8 @@ public class SettingsValues {
         sb.append("" + mHitCorrection);
         sb.append("\n   mProbableKeys = ");
         sb.append("" + mProbableKeys);
+        sb.append("\n   mSureTaps = ");
+        sb.append("" + mSureTaps);
         sb.append("\n   mBlockPotentiallyOffensive = ");
         sb.append("" + mBlockPotentiallyOffensive);
         sb.append("\n   mBigramPredictionEnabled = ");
