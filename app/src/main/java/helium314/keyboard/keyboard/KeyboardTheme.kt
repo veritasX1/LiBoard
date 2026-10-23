@@ -22,6 +22,7 @@ import helium314.keyboard.latin.common.DefaultColors
 import helium314.keyboard.latin.common.DynamicColors
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.LiGlass
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.brightenOrDarken
 import helium314.keyboard.latin.utils.isBrightColor
@@ -155,9 +156,23 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicColors(context, themeStyle, hasBorders, backgroundImage)
                     else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight)
                 }
-                // LiBoard: the colour scheme of the iOS keyboard (values measured, nothing copied):
-                // grey tray, white letter keys, darker function keys, system blue for actions.
-                THEME_LIBOARD_LIGHT -> DefaultColors(
+                // LiBoard: the colour scheme of the iOS keyboard (values measured, nothing copied).
+                // Android 12+ without own background image (f02dfbd2, Olaf's eye test 23.10.): Liquid Glass – tint
+                // over the system's window blur, keys white 95 % / #5C5C60 90 %, return key #0088FF, see LiGlass.
+                // Otherwise and as opaque fallback the iOS 18 tray: grey, white letter keys, darker function keys.
+                THEME_LIBOARD_LIGHT -> if (LiGlass.isSupported() && backgroundImage == null) DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    "#0088FF".toColorInt(),     // accent: return key
+                    "#D1D4DA".toColorInt(),     // opaque tray without blur, base of previews and popups
+                    "#F2FFFFFF".toColorInt(),   // keys white 95 %
+                    "#F2FFFFFF".toColorInt(),
+                    "#F2FFFFFF".toColorInt(),
+                    "#000000".toColorInt(),
+                    "#6E727A".toColorInt(),
+                    spaceBarText = "#000000".toColorInt(),
+                    keyboardBackground = LiGlass.newTray(context, Color.WHITE, "#D1D4DA".toColorInt(), 1f)
+                ) else DefaultColors(
                     themeStyle,
                     hasBorders,
                     "#007AFF".toColorInt(),     // accent: action key, like iOS system blue
@@ -170,7 +185,19 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     spaceBarText = "#000000".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
-                THEME_LIBOARD_DARK -> DefaultColors(
+                THEME_LIBOARD_DARK -> if (LiGlass.isSupported() && backgroundImage == null) DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    "#0088FF".toColorInt(),
+                    "#2A2A2C".toColorInt(),
+                    "#E65C5C60".toColorInt(),   // keys #5C5C60 90 %
+                    "#E65C5C60".toColorInt(),
+                    "#E65C5C60".toColorInt(),
+                    "#FFFFFF".toColorInt(),
+                    "#B0B0B5".toColorInt(),
+                    spaceBarText = "#FFFFFF".toColorInt(),
+                    keyboardBackground = LiGlass.newTray(context, "#1C1C1E".toColorInt(), "#2A2A2C".toColorInt(), 0.35f)
+                ) else DefaultColors(
                     themeStyle,
                     hasBorders,
                     "#0A84FF".toColorInt(),

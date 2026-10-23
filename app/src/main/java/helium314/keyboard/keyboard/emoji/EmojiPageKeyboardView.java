@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.util.AttributeSet;
 import android.widget.LinearLayout;
 import helium314.keyboard.keyboard.PopupTextView;
+import helium314.keyboard.latin.utils.LiGlass;
 import helium314.keyboard.latin.utils.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -139,6 +140,13 @@ public final class EmojiPageKeyboardView extends KeyboardView implements
     }
 
     private void installPopupKeysPlacerView(final boolean uninstall) {
+        // LiBoard (f02dfbd2): the glass keyboard's window is only keyboard high, popups are drawn in a window above
+        if (uninstall) {
+            LiGlass.removeFromOverlay(mPopupKeysPlacerView); // no-op if it is in this window
+            if (mPopupKeysPlacerView.getParent() == null) return;
+        }
+        if (!uninstall && LiGlass.installInOverlay(mPopupKeysPlacerView, this))
+            return;
         final View rootView = getRootView();
         if (rootView == null) {
             Log.w(TAG, "Cannot find root view");

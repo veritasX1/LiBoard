@@ -17,6 +17,7 @@ import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
 import androidx.core.graphics.ColorUtils
@@ -26,6 +27,8 @@ import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_HOLO
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_MATERIAL
 import helium314.keyboard.latin.common.ColorType.*
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.GlassTrayDrawable
+import helium314.keyboard.latin.utils.LiGlass
 import helium314.keyboard.latin.utils.adjustLuminosityAndKeepAlpha
 import helium314.keyboard.latin.utils.brighten
 import helium314.keyboard.latin.utils.brightenOrDarken
@@ -45,6 +48,9 @@ interface Colors {
     /** use to check whether colors have changed, for colors (in)directly derived from context,
      *  e.g. night mode or potentially changing system colors */
     fun haveColorsChanged(context: Context): Boolean = false
+
+    /** LiBoard (f02dfbd2): keyboard tray is glass over the system's window blur, see [LiGlass] */
+    val isGlass: Boolean get() = false
 
     /** get the colorInt */
     @ColorInt fun get(color: ColorType): Int
@@ -407,6 +413,8 @@ class DefaultColors (
     )
     private var backgroundSetupDone = false
 
+    override val isGlass get() = keyboardBackground is GlassTrayDrawable
+
     init {
         if (isDarkColor(background)) {
             adjustedBackground = brighten(background)
@@ -531,7 +539,9 @@ class DefaultColors (
             ONE_HANDED_MODE_BUTTON -> setColor(view.background, if (keyboardBackground == null) MAIN_BACKGROUND else STRIP_BACKGROUND)
             MORE_SUGGESTIONS_BACKGROUND -> view.background.colorFilter = backgroundFilter
             MAIN_BACKGROUND -> {
-                if (keyboardBackground != null) {
+                if (keyboardBackground is GlassTrayDrawable) {
+                    view.background = keyboardBackground // drawn live: translucent or opaque, depending on the blur
+                } else if (keyboardBackground != null) {
                     if (!backgroundSetupDone) {
                         keyboardBackground = keyboardBackground!!.toBitmap(view.width, view.height).toDrawable(view.context.resources)
                         backgroundSetupDone = true
@@ -545,6 +555,14 @@ class DefaultColors (
         }
     }
 
+    /** LiBoard (f02dfbd2): glass keys are flat, r 8.5 and without the bottom edge of the rounded style */
+    override fun selectAndColorDrawable(attr: TypedArray, color: ColorType): Drawable {
+        if (!isGlass || color !in GLASS_KEYS) return super.selectAndColorDrawable(attr, color)
+        val drawable = ResourcesCompat.getDrawable(attr.resources, R.drawable.btn_keyboard_key_liglass, null)!!.mutate()
+        setColor(drawable, color)
+        return drawable
+    }
+
     private fun getColorFilter(color: ColorType): ColorFilter? = when (color) {
         EMOJI_CATEGORY_SELECTED, CLIPBOARD_PIN, SHIFT_KEY_ICON -> accentColorFilter
         KEY_TEXT, KEY_ICON -> keyTextFilter
@@ -552,6 +570,10 @@ class DefaultColors (
         KEY_PREVIEW_BACKGROUND -> adjustedBackgroundFilter
         ACTION_KEY_ICON -> actionKeyIconColorFilter
         else -> colorFilter(get(color)) // create color filter (not great for performance, so the frequently used filters should be stored)
+    }
+
+    companion object {
+        private val GLASS_KEYS = setOf(KEY_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, SPACE_BAR_BACKGROUND, ACTION_KEY_BACKGROUND)
     }
 }
 

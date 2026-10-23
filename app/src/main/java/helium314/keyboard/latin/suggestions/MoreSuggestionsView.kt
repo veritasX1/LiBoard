@@ -21,6 +21,7 @@ import helium314.keyboard.keyboard.PopupKeysPanel
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.suggestions.MoreSuggestions.MoreSuggestionKey
+import helium314.keyboard.latin.utils.LiGlass
 import helium314.keyboard.latin.utils.Log
 import kotlin.math.abs
 
@@ -159,8 +160,11 @@ class MoreSuggestionsView @JvmOverloads constructor(
         }
 
         if (motionEvent.action == MotionEvent.ACTION_UP || motionEvent.action == MotionEvent.ACTION_POINTER_UP) {
+            // LiBoard (f02dfbd2): above the glass keyboard the panel is in the untouchable overlay window,
+            // a tap would reach the app – only the sliding mode is possible, lifting the finger closes it
+            if (LiGlass.isGlassWindow) dismissPopupKeysPanel()
             // Decided to be in the modal input mode.
-            setModalMode()
+            else setModalMode()
         }
         return false
     }

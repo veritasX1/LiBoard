@@ -56,6 +56,7 @@ import helium314.keyboard.latin.settings.DebugSettings;
 import helium314.keyboard.latin.settings.Defaults;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.utils.KtxKt;
+import helium314.keyboard.latin.utils.LiGlass;
 import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.TypefaceUtils;
@@ -348,6 +349,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     }
 
     private void locatePreviewPlacerView() {
+        LiGlass.syncOverlay(this);
         getLocationInWindow(mOriginCoords);
         mDrawingPreviewPlacerView.setKeyboardViewGeometry(mOriginCoords, getWidth(), getHeight());
     }
@@ -361,6 +363,9 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         ViewGroup windowContentView = rootView.findViewById(android.R.id.content);
         if (mDrawingPreviewPlacerView.getParent() instanceof ViewGroup vg)
             vg.removeView(mDrawingPreviewPlacerView); // when moving keyboard from input method content view to floating container
+        // LiBoard (f02dfbd2): the glass keyboard's window is only keyboard high, previews are drawn in a window above
+        if (LiGlass.installInOverlay(mDrawingPreviewPlacerView, this))
+            return;
         // Note: It'd be very weird if we get null by android.R.id.content.
         if (windowContentView == null) {
             Log.w(TAG, "Cannot find android.R.id.content view to add DrawingPreviewPlacerView");
@@ -487,6 +492,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         mDrawingPreviewPlacerView.removeAllViews();
+        LiGlass.removeFromOverlay(mDrawingPreviewPlacerView);
     }
 
     // Implements {@link DrawingProxy@showPopupKeysKeyboard(Key,PointerTracker)}.

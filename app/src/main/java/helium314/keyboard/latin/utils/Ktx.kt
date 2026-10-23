@@ -22,6 +22,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.withLink
 import androidx.core.util.TypedValueCompat
+import helium314.keyboard.latin.settings.Settings
 
 // generic extension functions
 
@@ -121,8 +122,22 @@ fun Context.getDisplayContext(): Context {
 }
 
 /** Override layout parameters to expand SoftInputWindow to the entire screen, See setInputView and SoftInputWindow.updateWidthHeight */
-fun InputMethodService.updateSoftInputWindowLayoutParameters(inputView: View?) {
+@JvmOverloads
+fun InputMethodService.updateSoftInputWindowLayoutParameters(inputView: View?, floating: Boolean = Settings.getValues().mIsFloatingKeyboard) {
     val window = window.window ?: return
+    // LiBoard (f02dfbd2): the system blurs behind the whole window, so the glass keyboard keeps the
+    // window at keyboard height (as Android does by default); previews go to LiGlass' overlay window
+    val glass = LiGlass.wantsGlassWindow(this, floating)
+    LiGlass.setGlassWindow(this, glass)
+    if (glass) {
+        ViewLayoutUtils.updateLayoutHeightOf(window, ViewGroup.LayoutParams.WRAP_CONTENT)
+        if (inputView == null) return
+        val inputArea = window.findViewById<View?>(R.id.inputArea)
+        ViewLayoutUtils.updateLayoutHeightOf(inputArea, ViewGroup.LayoutParams.WRAP_CONTENT)
+        ViewLayoutUtils.updateLayoutGravityOf(inputArea, Gravity.BOTTOM)
+        ViewLayoutUtils.updateLayoutHeightOf(inputView, ViewGroup.LayoutParams.WRAP_CONTENT)
+        return
+    }
     ViewLayoutUtils.updateLayoutHeightOf(window, ViewGroup.LayoutParams.MATCH_PARENT)
 
     if (inputView == null) return

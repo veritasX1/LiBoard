@@ -514,8 +514,14 @@ public final class KeyboardSwitcher implements KeyboardState.SwitchActions {
         if (enabled != Settings.getValues().mIsFloatingKeyboard)
             // mIsFloatingKeyboard is always disabled when device is locked, and we shouldn't mess up the setting
             SettingsKt.setFloatingKeyboardEnabled(mThemeContext, enabled);
-        if (enabled) FloatingKeyboardUtils.setFloating(mCurrentInputView);
-        else FloatingKeyboardUtils.disableFloating(mCurrentInputView);
+        // LiBoard (f02dfbd2): the glass keyboard has a window of keyboard height, a floating one needs the whole screen
+        if (enabled) {
+            KtxKt.updateSoftInputWindowLayoutParameters(mLatinIME, mCurrentInputView, true);
+            FloatingKeyboardUtils.setFloating(mCurrentInputView);
+        } else {
+            FloatingKeyboardUtils.disableFloating(mCurrentInputView);
+            KtxKt.updateSoftInputWindowLayoutParameters(mLatinIME, mCurrentInputView, false);
+        }
         setBackgroundGatheringIndicatorPosition();
     }
 

@@ -79,6 +79,7 @@ import helium314.keyboard.latin.utils.InlineAutofillUtils;
 import helium314.keyboard.latin.utils.InputMethodPickerKt;
 import helium314.keyboard.latin.utils.JniUtils;
 import helium314.keyboard.latin.utils.KtxKt;
+import helium314.keyboard.latin.utils.LiGlass;
 import helium314.keyboard.latin.utils.LeakGuardHandlerWrapper;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.BackgroundGatheringCache;
@@ -548,6 +549,7 @@ public class LatinIME extends InputMethodService implements
         mDisplayContext = KtxKt.getDisplayContext(this);
         KeyboardSwitcher.init(this);
         super.onCreate();
+        LiGlass.onCreate(this);
         NextLetters.setWordSource(mInputLogic.mConnection::getCachedWordBeforeCursor);
 
         loadSettings();
@@ -703,6 +705,7 @@ public class LatinIME extends InputMethodService implements
         unregisterReceiver(mDictionaryPackInstallReceiver);
         unregisterReceiver(mDictionaryDumpBroadcastReceiver);
         unregisterReceiver(mRestartAfterDeviceUnlockReceiver);
+        LiGlass.onDestroy(this);
         mStatsUtilsManager.onDestroy(this /* context */);
         super.onDestroy();
         mHandler.removeCallbacksAndMessages(null);
@@ -1252,7 +1255,14 @@ public class LatinIME extends InputMethodService implements
             visibleTopY = getResources().getDisplayMetrics().heightPixels;
 
         if (hasSuggestionStripView()) {
-            mSuggestionStripView.setMoreSuggestionsHeight(visibleTopY);
+            // LiBoard (f02dfbd2): above the glass keyboard's window the more suggestions panel lies in the overlay window
+            int moreSuggestionsHeight = visibleTopY;
+            if (LiGlass.isGlassWindow()) {
+                final int[] location = new int[2];
+                mInputView.getLocationOnScreen(location);
+                moreSuggestionsHeight += location[1];
+            }
+            mSuggestionStripView.setMoreSuggestionsHeight(moreSuggestionsHeight);
         }
 
         // Need to set expanded touchable region only if a keyboard view is being shown.
