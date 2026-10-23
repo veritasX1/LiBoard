@@ -52,6 +52,22 @@ object LiGlass {
     /** Debug: tint colour instead of the colour scheme's (680671e7: white over white apps hides the keys) */
     @JvmStatic var tintColorOverride: Int? = null
         private set
+    /** Debug (Michelle 23.10., eye test „mehr Frost“): corner, light edge, key opacity and a curvature gradient */
+    @JvmStatic var cornerDp = CORNER_DP
+        private set
+    @JvmStatic var edgeDp = EDGE_DP
+        private set
+    @JvmStatic var edgeAlphaOverride: Float? = null
+        private set
+    private var keyAlpha: Float? = null
+    /** 0 = flat tint; up to 1: the tint is lighter in the middle and stronger at the rim (a hint of a dome – the IME
+     *  does not see the app behind it, so no real refraction) */
+    @JvmStatic var curvature = 0f
+        private set
+
+    /** Key colour of the glass schemes with the debug opacity, if set (needs a settings reload, see [DebugReceiver]). */
+    @JvmStatic fun keyColor(color: Int): Int =
+        keyAlpha?.let { Color.argb((it * 255).toInt(), Color.red(color), Color.green(color), Color.blue(color)) } ?: color
 
     /** The system blurs behind windows right now (off with battery saver, "disable_window_blurs" or no GPU support). */
     private var blurAvailable = false
@@ -131,7 +147,7 @@ object LiGlass {
             // DecorView takes the corner radius of the blur from the outline of the window background
             window.setBackgroundDrawable(GradientDrawable().apply {
                 setColor(Color.TRANSPARENT)
-                cornerRadius = CORNER_DP * ims.resources.displayMetrics.density
+                cornerRadius = cornerDp * ims.resources.displayMetrics.density
             })
         }
         glassWindow = glass
@@ -143,6 +159,7 @@ object LiGlass {
         val ims = ime.get() ?: return
         if (!isSupported()) return
         val window = ims.window.window ?: return
+        if (glassWindow) (window.decorView.background as? GradientDrawable)?.cornerRadius = cornerDp * ims.resources.displayMetrics.density
         window.setBackgroundBlurRadius(if (isBlurring) blurRadiusPx(ims) else 0)
     }
 
@@ -241,10 +258,14 @@ object LiGlass {
      *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ef tint <0–1>
      *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ez blur false
      *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --es tintfarbe "#D1D3D9"
+     *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ef ecke <dp> --ef kante <dp> --ef kantealpha <0–1>
+     *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ef tasten <0–1> --ef woelbung <0–1>
      *
      * σ of the window blur (0 = Olaf's 28), alpha of the tint over the blur (negative = 0.65), and
      * the opaque fallback without changing the system setting, and the tint colour of the mode
-     * shown right now ("werk" = the colour scheme's). Lasts until the keyboard restarts;
+     * shown right now ("werk" = the colour scheme's); top corners, width and opacity of the light edge (negative =
+     * as built), opacity of the keys (negative = as built; reloads the settings), and the curvature gradient
+     * (0 = flat). Lasts until the keyboard restarts;
      * the values in effect are logged with tag LiGlass. */
     private class DebugReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -254,9 +275,20 @@ object LiGlass {
             if (intent.hasExtra(EXTRA_TINT_COLOR)) tintColorOverride = try {
                 Color.parseColor(intent.getStringExtra(EXTRA_TINT_COLOR))
             } catch (e: RuntimeException) { null } // anything else, e.g. "werk": colour of the scheme
+            if (intent.hasExtra(EXTRA_CORNER)) intent.getFloatExtra(EXTRA_CORNER, -1f).let { cornerDp = if (it >= 0f) it else CORNER_DP }
+            if (intent.hasExtra(EXTRA_EDGE)) intent.getFloatExtra(EXTRA_EDGE, -1f).let { edgeDp = if (it >= 0f) it else EDGE_DP }
+            if (intent.hasExtra(EXTRA_EDGE_ALPHA)) intent.getFloatExtra(EXTRA_EDGE_ALPHA, -1f).let { edgeAlphaOverride = it.takeIf { a -> a in 0f..1f } }
+            if (intent.hasExtra(EXTRA_CURVATURE)) curvature = intent.getFloatExtra(EXTRA_CURVATURE, 0f).coerceIn(0f, 1f)
+            if (intent.hasExtra(EXTRA_KEYS)) {
+                keyAlpha = intent.getFloatExtra(EXTRA_KEYS, -1f).takeIf { it in 0f..1f }
+                // the key colours are made when the settings load
+                Settings.getInstance().onSharedPreferenceChanged(context.prefs(), null)
+                helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().setThemeNeedsReload()
+            }
             applyBlur()
             Log.i(TAG, "σ $sigmaDp dp → Radius ${blurRadiusPx(context)} px, Tönung ${(tint * 100).toInt()} %, " +
                     "Tönungsfarbe ${tintColorOverride?.let { String.format("#%06X", it and 0xFFFFFF) } ?: "Werk"}, " +
+                    "Ecke $cornerDp dp, Kante $edgeDp dp / ${edgeAlphaOverride ?: "Werk"}, Tasten ${keyAlpha ?: "Werk"}, Wölbung $curvature, " +
                     "Systemunschärfe ${if (blurAvailable) "an" else "aus"}, erzwungen aus $blurForcedOff, Glasfenster $glassWindow → " +
                     if (isBlurring) "Glas" else "deckend")
         }
@@ -267,32 +299,39 @@ object LiGlass {
             const val EXTRA_TINT = "tint"
             const val EXTRA_BLUR = "blur"
             const val EXTRA_TINT_COLOR = "tintfarbe"
+            const val EXTRA_CORNER = "ecke"
+            const val EXTRA_EDGE = "kante"
+            const val EXTRA_EDGE_ALPHA = "kantealpha"
+            const val EXTRA_KEYS = "tasten"
+            const val EXTRA_CURVATURE = "woelbung"
         }
     }
 }
 
-/** Keyboard tray: top corners [LiGlass.CORNER_DP], tint [tintColor] at [LiGlass.tint] over the window blur,
+/** Keyboard tray: top corners [LiGlass.cornerDp], tint [tintColor] at [LiGlass.tint] over the window blur,
  *  [fallback] opaque without blur, light edge of [LiGlass.EDGE_DP] along the top edge and top corners. */
 class GlassTrayDrawable(
     private val tintColor: Int,
     private val fallback: Int,
     private val edgeAlpha: Float,
-    density: Float,
+    private val density: Float,
 ) : Drawable() {
-    private val corner = LiGlass.CORNER_DP * density
-    private val edgeWidth = LiGlass.EDGE_DP * density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = edgeWidth
         color = Color.WHITE
-        alpha = (edgeAlpha * 255).toInt()
     }
     private val fillPath = Path()
     private val edgePath = Path()
     private val arc = RectF()
+    /** corner and edge width the paths were made for – the debug switches can change them at any time */
+    private var madeFor = Triple(-1f, -1f, android.graphics.Rect())
 
-    override fun onBoundsChange(bounds: android.graphics.Rect) {
+    private fun makePaths() {
+        val corner = LiGlass.cornerDp * density
+        val edgeWidth = LiGlass.edgeDp * density
+        if (madeFor.first == corner && madeFor.second == edgeWidth && madeFor.third == bounds) return
+        madeFor = Triple(corner, edgeWidth, android.graphics.Rect(bounds))
         val l = bounds.left.toFloat()
         val t = bounds.top.toFloat()
         val r = bounds.right.toFloat()
@@ -310,15 +349,31 @@ class GlassTrayDrawable(
         edgePath.lineTo(r - h - ce, t + h)
         arc.set(r - h - 2 * ce, t + h, r - h, t + h + 2 * ce)
         edgePath.arcTo(arc, 270f, 90f)
+        edge.strokeWidth = edgeWidth
     }
 
     override fun draw(canvas: Canvas) {
+        makePaths()
         val tc = LiGlass.tintColorOverride ?: tintColor
-        fill.color = if (LiGlass.isBlurring)
-            Color.argb((LiGlass.tint * 255).toInt(), Color.red(tc), Color.green(tc), Color.blue(tc))
-        else fallback
+        fill.shader = null
+        if (LiGlass.isBlurring) {
+            val a = LiGlass.tint
+            val w = LiGlass.curvature
+            if (w > 0f && !bounds.isEmpty) {
+                // lighter in the middle, stronger at the rim: an ellipse over the whole tray
+                fun col(alpha: Float) = Color.argb((alpha.coerceIn(0f, 1f) * 255).toInt(), Color.red(tc), Color.green(tc), Color.blue(tc))
+                val cx = bounds.exactCenterX()
+                val cy = bounds.exactCenterY()
+                val rx = bounds.width() / 2f
+                fill.shader = android.graphics.RadialGradient(cx, cy, rx, col(a * (1f - w / 2)), col(a * (1f + w / 2)),
+                    android.graphics.Shader.TileMode.CLAMP).apply {
+                    setLocalMatrix(android.graphics.Matrix().apply { setScale(1f, bounds.height() / bounds.width().toFloat(), cx, cy) })
+                }
+            } else fill.color = Color.argb((a * 255).toInt(), Color.red(tc), Color.green(tc), Color.blue(tc))
+        } else fill.color = fallback
         canvas.drawPath(fillPath, fill)
-        canvas.drawPath(edgePath, edge)
+        edge.alpha = ((LiGlass.edgeAlphaOverride ?: edgeAlpha) * 255).toInt()
+        if (LiGlass.edgeDp > 0f) canvas.drawPath(edgePath, edge)
     }
 
     override fun setAlpha(alpha: Int) {}

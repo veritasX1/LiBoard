@@ -165,9 +165,9 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     hasBorders,
                     "#0088FF".toColorInt(),     // accent: return key
                     "#D1D4DA".toColorInt(),     // opaque tray without blur, base of previews and popups
-                    "#F2FFFFFF".toColorInt(),   // keys white 95 %
-                    "#F2FFFFFF".toColorInt(),
-                    "#F2FFFFFF".toColorInt(),
+                    LiGlass.keyColor("#F2FFFFFF".toColorInt()),   // keys white 95 %
+                    LiGlass.keyColor("#F2FFFFFF".toColorInt()),
+                    LiGlass.keyColor("#F2FFFFFF".toColorInt()),
                     "#000000".toColorInt(),
                     "#6E727A".toColorInt(),
                     spaceBarText = "#000000".toColorInt(),
@@ -190,9 +190,9 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     hasBorders,
                     "#0088FF".toColorInt(),
                     "#2A2A2C".toColorInt(),
-                    "#E65C5C60".toColorInt(),   // keys #5C5C60 90 %
-                    "#E65C5C60".toColorInt(),
-                    "#E65C5C60".toColorInt(),
+                    LiGlass.keyColor("#E65C5C60".toColorInt()),   // keys #5C5C60 90 %
+                    LiGlass.keyColor("#E65C5C60".toColorInt()),
+                    LiGlass.keyColor("#E65C5C60".toColorInt()),
                     "#FFFFFF".toColorInt(),
                     "#B0B0B5".toColorInt(),
                     spaceBarText = "#FFFFFF".toColorInt(),
