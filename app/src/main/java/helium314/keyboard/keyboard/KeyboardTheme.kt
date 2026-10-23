@@ -158,7 +158,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 }
                 // LiBoard: the colour scheme of the iOS keyboard (values measured, nothing copied).
                 // Android 12+ without own background image (f02dfbd2, Olaf's eye test 23.10.): Liquid Glass – tint
-                // over the system's window blur, keys white 95 % / #5C5C60 90 %, return key #0088FF, see LiGlass.
+                // over the system's window blur (light #D1D3D9, dark #1C1C1E), keys white 95 % / #5C5C60 90 %, return key #0088FF, see LiGlass.
                 // Otherwise and as opaque fallback the iOS 18 tray: grey, white letter keys, darker function keys.
                 THEME_LIBOARD_LIGHT -> if (LiGlass.isSupported() && backgroundImage == null) DefaultColors(
                     themeStyle,
@@ -171,7 +171,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     "#000000".toColorInt(),
                     "#6E727A".toColorInt(),
                     spaceBarText = "#000000".toColorInt(),
-                    keyboardBackground = LiGlass.newTray(context, Color.WHITE, "#D1D4DA".toColorInt(), 1f)
+                    keyboardBackground = LiGlass.newTray(context, "#D1D3D9".toColorInt(), "#D1D4DA".toColorInt(), 1f) // tint light grey (680671e7, Olaf 23.10.): white over white apps hid the keys
                 ) else DefaultColors(
                     themeStyle,
                     hasBorders,
