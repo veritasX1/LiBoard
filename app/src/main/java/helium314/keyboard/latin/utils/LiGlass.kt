@@ -49,6 +49,9 @@ object LiGlass {
     @JvmStatic var tint = TINT
         private set
     private var blurForcedOff = false
+    /** Debug: tint colour instead of the colour scheme's (680671e7: white over white apps hides the keys) */
+    @JvmStatic var tintColorOverride: Int? = null
+        private set
 
     /** The system blurs behind windows right now (off with battery saver, "disable_window_blurs" or no GPU support). */
     private var blurAvailable = false
@@ -237,17 +240,23 @@ object LiGlass {
      *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ef sigma <dp>
      *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ef tint <0–1>
      *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --ez blur false
+     *     adb shell am broadcast -a io.github.veritasx1.liboard.DEBUG_GLASS --es tintfarbe "#D1D3D9"
      *
      * σ of the window blur (0 = Olaf's 28), alpha of the tint over the blur (negative = 0.65), and
-     * the opaque fallback without changing the system setting. Lasts until the keyboard restarts;
+     * the opaque fallback without changing the system setting, and the tint colour of the mode
+     * shown right now ("werk" = the colour scheme's). Lasts until the keyboard restarts;
      * the values in effect are logged with tag LiGlass. */
     private class DebugReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.hasExtra(EXTRA_SIGMA)) intent.getFloatExtra(EXTRA_SIGMA, 0f).let { sigmaDp = if (it > 0f) it else SIGMA_DP }
             if (intent.hasExtra(EXTRA_TINT)) intent.getFloatExtra(EXTRA_TINT, -1f).let { tint = if (it in 0f..1f) it else TINT }
             if (intent.hasExtra(EXTRA_BLUR)) blurForcedOff = !intent.getBooleanExtra(EXTRA_BLUR, true)
+            if (intent.hasExtra(EXTRA_TINT_COLOR)) tintColorOverride = try {
+                Color.parseColor(intent.getStringExtra(EXTRA_TINT_COLOR))
+            } catch (e: RuntimeException) { null } // anything else, e.g. "werk": colour of the scheme
             applyBlur()
             Log.i(TAG, "σ $sigmaDp dp → Radius ${blurRadiusPx(context)} px, Tönung ${(tint * 100).toInt()} %, " +
+                    "Tönungsfarbe ${tintColorOverride?.let { String.format("#%06X", it and 0xFFFFFF) } ?: "Werk"}, " +
                     "Systemunschärfe ${if (blurAvailable) "an" else "aus"}, erzwungen aus $blurForcedOff, Glasfenster $glassWindow → " +
                     if (isBlurring) "Glas" else "deckend")
         }
@@ -257,6 +266,7 @@ object LiGlass {
             const val EXTRA_SIGMA = "sigma"
             const val EXTRA_TINT = "tint"
             const val EXTRA_BLUR = "blur"
+            const val EXTRA_TINT_COLOR = "tintfarbe"
         }
     }
 }
@@ -303,8 +313,9 @@ class GlassTrayDrawable(
     }
 
     override fun draw(canvas: Canvas) {
+        val tc = LiGlass.tintColorOverride ?: tintColor
         fill.color = if (LiGlass.isBlurring)
-            Color.argb((LiGlass.tint * 255).toInt(), Color.red(tintColor), Color.green(tintColor), Color.blue(tintColor))
+            Color.argb((LiGlass.tint * 255).toInt(), Color.red(tc), Color.green(tc), Color.blue(tc))
         else fallback
         canvas.drawPath(fillPath, fill)
         canvas.drawPath(edgePath, edge)
