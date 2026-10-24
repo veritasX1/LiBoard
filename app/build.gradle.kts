@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.veritasx1.liboard"
         minSdk = 21
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.1.11"
+        versionCode = 14
+        versionName = "0.1.12"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -31,8 +31,8 @@ android {
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
 
-    // Bewegungen aller Li-Apps (f97a1bd3): LiMaterials Federwerte, ohne die Compose-Bausteine (~/LiMaterial/README.md)
-    sourceSets["main"].java.srcDirs("../../LiMaterial/kern/src")
+    // Bewegungen aller Li-Apps (f97a1bd3): LiMaterials Federwerte und Compose-Bausteine (Seitenstapel), ~/LiMaterial/README.md
+    sourceSets["main"].java.srcDirs("../../LiMaterial/kern/src", "../../LiMaterial/compose/src")
 
     signingConfigs {
         create("release") {

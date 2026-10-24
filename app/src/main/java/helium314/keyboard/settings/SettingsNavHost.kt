@@ -1,20 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
 import helium314.keyboard.settings.screens.AboutScreen
@@ -44,118 +35,85 @@ fun SettingsNavHost(
     onClickBack: () -> Unit,
     startDestination: String? = null,
 ) {
-    val navController = rememberNavController()
-    val dir = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    // LiBoard (card f97a1bd3): pages on LiMaterial's page stack like every Li app – iOS 27's measured springs (forward
+    // 0.30 s, back 0.28 s), the page below glides 30 % along and darkens, the back swipe follows the finger 1:1, and a
+    // long first frame of a heavy page (Darstellung) no longer swallows the movement (Michelle 24.10.: 0.1.11 jumped).
     val target = SettingsDestination.navTarget.collectAsState()
-
-    // LiBoard (card f97a1bd3): pages move on Apple's measured springs from LiMaterial (iOS 27: forward 0.30 s, back
-    // 0.28 s, no bounce), the page below glides 30 % along – not a fixed 250 ms with the old page pushed fully out.
-    // „Animationen entfernen“ is honoured by Compose itself (animator scale 0).
-    val forward = spring(li.material.LiBewegung.SEITE_WEITER.daempfung, li.material.LiBewegung.SEITE_WEITER.steifigkeit, IntOffset(1, 1))
-    val back = spring(li.material.LiBewegung.SEITE_ZURUECK.daempfung, li.material.LiBewegung.SEITE_ZURUECK.steifigkeit, IntOffset(1, 1))
-    val along = li.material.LiBewegung.SEITE_MITGLEITEN
+    val stapel = remember { mutableStateListOf(startDestination ?: SettingsDestination.Settings) }
 
     fun goBack() {
-        if (!navController.popBackStack()) onClickBack()
+        if (stapel.size > 1) stapel.removeAt(stapel.lastIndex) else onClickBack()
     }
 
-    // LiBoard: back button labelled with the previous page, sub pages with the current one (iOS, LiMail)
-    val entry by navController.currentBackStackEntryAsState()
-    val previousRoute = remember(entry) { navController.previousBackStackEntry?.destination?.route }
-    androidx.compose.runtime.CompositionLocalProvider(
-        LocalBackTitle provides routeTitle(previousRoute),
-        LocalPageTitle provides routeTitle(entry?.destination?.route),
-    ) {
-    NavHost(
-        navController = navController,
-        startDestination = startDestination ?: SettingsDestination.Settings,
-        enterTransition = { slideInHorizontally(initialOffsetX = { +it * dir }, animationSpec = forward) },
-        exitTransition = { slideOutHorizontally(targetOffsetX = { -(it * along).toInt() * dir }, animationSpec = forward) },
-        popEnterTransition = { slideInHorizontally(initialOffsetX = { -(it * along).toInt() * dir }, animationSpec = back) },
-        popExitTransition = { slideOutHorizontally(targetOffsetX = { +it * dir }, animationSpec = back) }
-    ) {
-        composable(SettingsDestination.Settings) {
-            MainSettingsScreen(
-                onClickAbout = { navController.navigate(SettingsDestination.About) },
-                onClickTypingTest = { navController.navigate(SettingsDestination.TypingTest) },
-                onClickTextCorrection = { navController.navigate(SettingsDestination.TextCorrection) },
-                onClickPreferences = { navController.navigate(SettingsDestination.Preferences) },
-                onClickToolbar = { navController.navigate(SettingsDestination.Toolbar) },
-                onClickGestureTyping = { navController.navigate(SettingsDestination.GestureTyping) },
-                onClickDataGathering = { }, // LiBoard: no gesture data gathering screens (card 212c0fa2)
-                onClickAdvanced = { navController.navigate(SettingsDestination.Advanced) },
-                onClickAppearance = { navController.navigate(SettingsDestination.Appearance) },
-                onClickLanguage = { navController.navigate(SettingsDestination.Languages) },
-                onClickLayouts = { navController.navigate(SettingsDestination.Layouts) },
-                onClickDictionaries = { navController.navigate(SettingsDestination.Dictionaries) },
-                onClickBack = ::goBack,
-            )
-        }
-        composable(SettingsDestination.About) {
-            AboutScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.TypingTest) {
-            helium314.keyboard.settings.screens.TypingTestScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.TextCorrection) {
-            TextCorrectionScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.TextCorrectionAdvanced) {
-            TextCorrectionScreen(onClickBack = ::goBack, advanced = true)
-        }
-        composable(SettingsDestination.Preferences) {
-            PreferencesScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Toolbar) {
-            ToolbarScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.GestureTyping) {
-            GestureTypingScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Advanced) {
-            AdvancedSettingsScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Developer) {
-            AdvancedSettingsScreen(onClickBack = ::goBack, developer = true)
-        }
-        composable(SettingsDestination.Debug) {
-            DebugScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Appearance) {
-            AppearanceScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.PersonalDictionary + "{locale}") {
-            val locale = it.arguments?.getString("locale")?.takeIf { loc -> loc.isNotBlank() }?.constructLocale()
-            PersonalDictionaryScreen(
-                onClickBack = ::goBack,
-                locale = locale
-            )
-        }
-        composable(SettingsDestination.PersonalDictionaries) {
-            PersonalDictionariesScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Languages) {
-            LanguageScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Dictionaries) {
-            DictionaryScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Layouts) {
-            SecondaryLayoutScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Colors + "{theme}") {
-            ColorsScreen(isNight = false, theme = it.arguments?.getString("theme"), onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.ColorsNight + "{theme}") {
-            ColorsScreen(isNight = true, theme = it.arguments?.getString("theme"), onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.Subtype + "{subtype}") {
-            SubtypeScreen(initialSubtype = it.arguments?.getString("subtype")!!.toSettingsSubtype(), onClickBack = ::goBack)
+    fun navigate(route: String) {
+        stapel.add(route)
+    }
+
+    val seiten = stapel.mapIndexed { i, route -> i to route }
+    li.material.LiSeitenstapel(
+        seiten = seiten,
+        schluessel = { (i, route) -> "$i:$route" },
+        zurueck = ::goBack,
+        zurueckErlaubt = stapel.size > 1,
+    ) { (i, route) ->
+        // LiBoard: back button labelled with the previous page, sub pages with their own (iOS, LiMail) – per page, so the
+        // page underneath keeps its titles while the top one slides
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalBackTitle provides routeTitle(stapel.getOrNull(i - 1)),
+            LocalPageTitle provides routeTitle(route),
+        ) {
+            Ziel(route, ::navigate, ::goBack)
         }
     }
+    LaunchedEffect(target.value) {
+        if (target.value != SettingsDestination.Settings) navigate(target.value)
     }
-    if (target.value != SettingsDestination.Settings/* && target.value != navController.currentBackStackEntry?.destination?.route*/)
-        navController.navigate(route = target.value)
+}
+
+/** What each route shows (formerly the NavHost's destinations). */
+@Composable
+private fun Ziel(route: String, navigate: (String) -> Unit, goBack: () -> Unit) {
+    fun nach(prefix: String) = route.removePrefix(prefix).takeIf { route.startsWith(prefix) }
+    when {
+        route == SettingsDestination.Settings -> MainSettingsScreen(
+            onClickAbout = { navigate(SettingsDestination.About) },
+            onClickTypingTest = { navigate(SettingsDestination.TypingTest) },
+            onClickTextCorrection = { navigate(SettingsDestination.TextCorrection) },
+            onClickPreferences = { navigate(SettingsDestination.Preferences) },
+            onClickToolbar = { navigate(SettingsDestination.Toolbar) },
+            onClickGestureTyping = { navigate(SettingsDestination.GestureTyping) },
+            onClickDataGathering = { }, // LiBoard: no gesture data gathering screens (card 212c0fa2)
+            onClickAdvanced = { navigate(SettingsDestination.Advanced) },
+            onClickAppearance = { navigate(SettingsDestination.Appearance) },
+            onClickLanguage = { navigate(SettingsDestination.Languages) },
+            onClickLayouts = { navigate(SettingsDestination.Layouts) },
+            onClickDictionaries = { navigate(SettingsDestination.Dictionaries) },
+            onClickBack = goBack,
+        )
+        route == SettingsDestination.About -> AboutScreen(onClickBack = goBack)
+        route == SettingsDestination.TypingTest -> helium314.keyboard.settings.screens.TypingTestScreen(onClickBack = goBack)
+        route == SettingsDestination.TextCorrection -> TextCorrectionScreen(onClickBack = goBack)
+        route == SettingsDestination.TextCorrectionAdvanced -> TextCorrectionScreen(onClickBack = goBack, advanced = true)
+        route == SettingsDestination.Preferences -> PreferencesScreen(onClickBack = goBack)
+        route == SettingsDestination.Toolbar -> ToolbarScreen(onClickBack = goBack)
+        route == SettingsDestination.GestureTyping -> GestureTypingScreen(onClickBack = goBack)
+        route == SettingsDestination.Advanced -> AdvancedSettingsScreen(onClickBack = goBack)
+        route == SettingsDestination.Developer -> AdvancedSettingsScreen(onClickBack = goBack, developer = true)
+        route == SettingsDestination.Debug -> DebugScreen(onClickBack = goBack)
+        route == SettingsDestination.Appearance -> AppearanceScreen(onClickBack = goBack)
+        nach(SettingsDestination.PersonalDictionary) != null -> PersonalDictionaryScreen(onClickBack = goBack,
+            locale = nach(SettingsDestination.PersonalDictionary)?.takeIf { it.isNotBlank() }?.constructLocale())
+        route == SettingsDestination.PersonalDictionaries -> PersonalDictionariesScreen(onClickBack = goBack)
+        route == SettingsDestination.Languages -> LanguageScreen(onClickBack = goBack)
+        route == SettingsDestination.Dictionaries -> DictionaryScreen(onClickBack = goBack)
+        route == SettingsDestination.Layouts -> SecondaryLayoutScreen(onClickBack = goBack)
+        nach(SettingsDestination.ColorsNight) != null -> ColorsScreen(isNight = true, theme = nach(SettingsDestination.ColorsNight), onClickBack = goBack)
+        nach(SettingsDestination.Colors) != null -> ColorsScreen(isNight = false, theme = nach(SettingsDestination.Colors), onClickBack = goBack)
+        nach(SettingsDestination.Subtype) != null -> SubtypeScreen(initialSubtype = nach(SettingsDestination.Subtype)!!.toSettingsSubtype(), onClickBack = goBack)
+        else -> MainSettingsScreen(onClickAbout = {}, onClickTypingTest = {}, onClickTextCorrection = {}, onClickPreferences = {},
+            onClickToolbar = {}, onClickGestureTyping = {}, onClickDataGathering = {}, onClickAdvanced = {}, onClickAppearance = {},
+            onClickLanguage = {}, onClickLayouts = {}, onClickDictionaries = {}, onClickBack = goBack)
+    }
 }
 
 object SettingsDestination {
