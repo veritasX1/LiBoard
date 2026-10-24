@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
@@ -9,7 +9,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -18,7 +17,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
-import helium314.keyboard.latin.settings.getTransitionAnimationScale
 import helium314.keyboard.settings.screens.AboutScreen
 import helium314.keyboard.settings.screens.AdvancedSettingsScreen
 import helium314.keyboard.settings.screens.AppearanceScreen
@@ -50,9 +48,12 @@ fun SettingsNavHost(
     val dir = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val target = SettingsDestination.navTarget.collectAsState()
 
-    // duration does not change when system setting changes, but that's rare enough to not care
-    val duration = (250 * getTransitionAnimationScale(LocalContext.current)).toInt()
-    val animation = tween<IntOffset>(durationMillis = duration)
+    // LiBoard (card f97a1bd3): pages move on Apple's measured springs from LiMaterial (iOS 27: forward 0.30 s, back
+    // 0.28 s, no bounce), the page below glides 30 % along – not a fixed 250 ms with the old page pushed fully out.
+    // „Animationen entfernen“ is honoured by Compose itself (animator scale 0).
+    val forward = spring(li.material.LiBewegung.SEITE_WEITER.daempfung, li.material.LiBewegung.SEITE_WEITER.steifigkeit, IntOffset(1, 1))
+    val back = spring(li.material.LiBewegung.SEITE_ZURUECK.daempfung, li.material.LiBewegung.SEITE_ZURUECK.steifigkeit, IntOffset(1, 1))
+    val along = li.material.LiBewegung.SEITE_MITGLEITEN
 
     fun goBack() {
         if (!navController.popBackStack()) onClickBack()
@@ -68,10 +69,10 @@ fun SettingsNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination ?: SettingsDestination.Settings,
-        enterTransition = { slideInHorizontally(initialOffsetX = { +it * dir }, animationSpec = animation) },
-        exitTransition = { slideOutHorizontally(targetOffsetX = { -it * dir }, animationSpec = animation) },
-        popEnterTransition = { slideInHorizontally(initialOffsetX = { -it * dir }, animationSpec = animation) },
-        popExitTransition = { slideOutHorizontally(targetOffsetX = { +it * dir }, animationSpec = animation) }
+        enterTransition = { slideInHorizontally(initialOffsetX = { +it * dir }, animationSpec = forward) },
+        exitTransition = { slideOutHorizontally(targetOffsetX = { -(it * along).toInt() * dir }, animationSpec = forward) },
+        popEnterTransition = { slideInHorizontally(initialOffsetX = { -(it * along).toInt() * dir }, animationSpec = back) },
+        popExitTransition = { slideOutHorizontally(targetOffsetX = { +it * dir }, animationSpec = back) }
     ) {
         composable(SettingsDestination.Settings) {
             MainSettingsScreen(
