@@ -471,7 +471,4 @@
     <string name="ask_later">Pitaj me kasnije</string>
     <string name="spell_check_suggestions">Prikaži prijedloge provjere pravopisa</string>
     <string name="spell_check_suggestions_summary">Prikazuje prijedloge kada se odabere riječ podcrtana crvenom bojom. Zahtijeva postavljanje aplikacije kao zadanog alata za provjeru pravopisa.</string>
-    <string name="gesture_data_ends_at">Faza prikupljanja podataka gesti završava %s. Pošaljite svoje podatke prije tog datuma.</string>
-    <string name="gesture_data_many_not_shared_words">Imate više od %s riječi koje čekaju na slanje</string>
-    <string name="background_gesture_data_links">Informacije o pozadinskom prikupljanju:</string>
 </resources>

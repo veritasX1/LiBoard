@@ -448,8 +448,6 @@
     <string name="layout_clip_bottom_row_with_action" tools:keep="@string/layout_clip_bottom_row_with_action">Fileira inferior da área de transferência com tecla de ação</string>
     <string name="number_row_in_symbols">Mostrar linha de números no modo de símbolos</string>
     <string name="custom_emoji_font">Definir fonte de emojis personalizada a partir de um arquivo</string>
-    <string name="gesture_data_many_not_shared_words">Você tem mais de %s palavras esperando para serem enviadas</string>
-    <string name="gesture_data_ends_at">A fase de coleta de dados de gestos terminará em %s. Envie seus dados antes dessa data.</string>
     <string name="ask_later">Me Pergunte depois</string>
     <string name="search_field_placeholder">Busca</string>
     <string name="emoji_search_title">Buscar emoji</string>
@@ -482,5 +480,4 @@
     <string name="toolbar_only_with_hw_keyboard_summary">Você ainda precisa ativar a exibição do teclado virtual nas configurações do sistema</string>
     <string name="spell_check_suggestions">Mostrar sugestões do verificador ortográfico</string>
     <string name="spell_check_suggestions_summary">Mostrar sugestões ao selecionar uma palavra sublinhada em vermelho. É necessário definir o app como verificador ortográfico padrão.</string>
-    <string name="background_gesture_data_links">Informações sobre a coleta em segundo plano:</string>
 </resources>

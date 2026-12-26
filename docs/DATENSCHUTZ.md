@@ -1,6 +1,6 @@
 # Datenschutz bei LiBoard
 
-Stand: 8. Oktober 2026 · gilt für LiBoard 0.1 und neuer · [English below](#privacy-at-liboard)
+Stand: 26. Dezember 2026 · gilt für LiBoard 0.1 und neuer · [English below](#privacy-at-liboard)
 
 LiBoard ist eine Tastatur. Eine Tastatur bekommt alles mit, was du tippst, auch Passwörter. Deshalb ist LiBoard so gebaut, dass nichts davon dein Gerät verlassen kann.
 
@@ -51,7 +51,7 @@ In den Einstellungen gibt es „Sichern und Wiederherstellen“. Damit schreibst
 
 ## Herkunft
 
-LiBoard ist ein Fork von [HeliBoard](https://github.com/HeliBorg/HeliBoard). Die freiwillige Spende von Gestendaten, die es in HeliBoard gibt, ist in LiBoard entfernt. Die Datenbanktabelle dafür stammt noch aus HeliBoard; einschalten lässt sich die Sammlung in LiBoard nicht, die Tabelle bleibt leer.
+LiBoard ist ein Fork von [HeliBoard](https://github.com/HeliBorg/HeliBoard). Die freiwillige Spende von Gestendaten, die es in HeliBoard gibt, ist in LiBoard entfernt. Im Hintergrund hat LiBoard nie Eingaben gesammelt. Nur in 0.1.0 (Oktober 2026) gab es noch HeliBoards Seite für eine freiwillige Spende, und zwar für alle, die selbst eine Wischbibliothek nachgeladen hatten. Mit 0.1.14 ist auch der restliche Programmteil weg: die Anzeige, die Tasten, die Einstellungen und die Datenbanktabelle.
 
 ## Wer dahintersteht
 
@@ -61,7 +61,7 @@ LiBoard ist ein privates, nichtkommerzielles Projekt von LiSoftware aus Schleswi
 
 # Privacy at LiBoard
 
-As of 8 October 2026 · applies to LiBoard 0.1 and later
+As of 26 December 2026 · applies to LiBoard 0.1 and later
 
 LiBoard is a keyboard. A keyboard sees everything you type, passwords included. That is why LiBoard is built so that none of it can leave your device.
 
@@ -112,7 +112,7 @@ The settings offer “Backup and restore”. It writes your settings and diction
 
 ## Origin
 
-LiBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard). HeliBoard's optional gesture data donation has been removed from LiBoard. The database table for it still comes from HeliBoard; the collection cannot be turned on in LiBoard, so the table stays empty.
+LiBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard). HeliBoard's optional gesture data donation has been removed from LiBoard. LiBoard has never gathered input in the background. Only 0.1.0 (October 2026) still had HeliBoard's page for a voluntary donation, for those who had loaded a gesture typing library themselves. With 0.1.14 the remaining code is gone as well: the indicator, the keys, the settings and the database table.
 
 ## Who is behind it
 

@@ -453,8 +453,6 @@ Nouveau dictionnaire:
     <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Touches fonctionnelles (Khipro)</string>
     <string name="emoji_search_title">Rechercher des émojis</string>
     <string name="search_field_placeholder">Rechercher</string>
-    <string name="gesture_data_ends_at">La phase de collecte des données gestuelles se terminera le %s. Veuillez soumettre vos données avant cette date.</string>
-    <string name="gesture_data_many_not_shared_words">Vous avez plus de %s mots à soumettre</string>
     <string name="ask_later">Plus tard</string>
     <string name="timestamp_description">Vous pouvez ajouter la clé d’horodatage à l’aide d’une disposition personnalisée avec la clé « timestamp » ou le code de clé -10043</string>
     <string name="prefs_bottom_row_scale">Échelle de la rangée du bas</string>
@@ -478,7 +476,6 @@ Nouveau dictionnaire:
     <string name="item_type">Type : %s</string>
     <string name="abbreviation_unit_mb">%s Mo</string>
     <string name="subtype_generic_4row">%s (4 lignes)</string>
-    <string name="background_gesture_data_links">Informations sur la collecte en arrière-plan :</string>
     <string name="auto_correct_capitalized_suggestions">Corriger aussi après ⇧</string>
     <string name="auto_correct_capitalized_suggestions_description">Corriger les mots commencés avec la touche Maj</string>
     <string name="prefs_hint_font_scale">Taille de police des infobulles</string>
@@ -560,4 +557,21 @@ Nouveau dictionnaire:
     <string name="liboard_hint_order_footer">Définit le caractère affiché comme petite indication sur une touche. La première entrée activée s’applique. Pour déplacer une entrée, maintenez ≡ et faites glisser.</string>
     <string name="liboard_currency_placeholder">Par défaut de la langue du clavier (p. ex. € $ £ ¥ ¢)</string>
     <string name="liboard_order_short">Ordre</string>
+    <string name="liboard_colors">Combinaison de couleurs</string>
+    <string name="liboard_colors_custom">Personnalisé</string>
+    <string name="liboard_colors_more">Afficher plus de couleurs</string>
+    <string name="liboard_colors_less">Masquer les autres couleurs</string>
+    <string name="liboard_colors_footer">S’applique uniquement au clavier de cet appareil.</string>
+    <string name="liboard_colors_more_footer">%d palettes du terminal GNOME Ptyxis. Certaines n’ont qu’une version, utilisée alors en clair et en sombre.</string>
+    <string name="liboard_colors_search">Rechercher une palette</string>
+    <string name="liboard_colors_none">Aucune palette trouvée</string>
+    <string name="liboard_colors_source">Palettes de couleurs</string>
+    <string name="liboard_colors_source_desc">Celles de LiChat et du terminal GNOME Ptyxis (GNU GPL 3 ou ultérieure)</string>
+    <string name="liboard_colors_blau" tools:keep="@string/liboard_colors_blau">Bleu</string>
+    <string name="liboard_colors_indigo" tools:keep="@string/liboard_colors_indigo">Indigo</string>
+    <string name="liboard_colors_violett" tools:keep="@string/liboard_colors_violett">Violet</string>
+    <string name="liboard_colors_beere" tools:keep="@string/liboard_colors_beere">Baie</string>
+    <string name="liboard_colors_terrakotta" tools:keep="@string/liboard_colors_terrakotta">Terre cuite</string>
+    <string name="liboard_colors_petrol" tools:keep="@string/liboard_colors_petrol">Pétrole</string>
+    <string name="liboard_colors_graphit" tools:keep="@string/liboard_colors_graphit">Graphite</string>
 </resources>

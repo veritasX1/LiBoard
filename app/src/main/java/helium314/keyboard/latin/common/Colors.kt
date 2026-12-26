@@ -381,6 +381,10 @@ class DefaultColors (
     private val spaceBarText: Int = keyHintText,
     private val gesture: Int = accent,
     private var keyboardBackground: Drawable? = null,
+    /** LiBoard (830eb614): what stands on the action key, and signs in the accent's colour on other surfaces. Both are
+     *  given only with colours measured for contrast ([LiKeys]); then nothing is lightened or darkened afterwards. */
+    private val onAccent: Int? = null,
+    private val signs: Int = accent,
 ) : Colors {
     private val navBar: Int
     /** brightened or darkened variant of [background], to be used if exact background color would be
@@ -388,13 +392,13 @@ class DefaultColors (
     private val adjustedBackground: Int
     /** further brightened or darkened variant of [adjustedBackground] */
     private val doubleAdjustedBackground: Int
-    private val adjustedSuggestionText = brightenOrDarken(suggestionText, true)
+    private val adjustedSuggestionText = if (onAccent != null) suggestionText else brightenOrDarken(suggestionText, true)
 
     private val backgroundFilter = colorFilter(background)
     private val adjustedBackgroundFilter: ColorFilter
     private val keyTextFilter: ColorFilter
     private val suggestionTextFilter = colorFilter(suggestionText)
-    private val accentColorFilter = colorFilter(accent)
+    private val accentColorFilter = colorFilter(signs)
 
     /** color filter for the white action key icons in material theme, switches to gray if necessary for contrast */
     private val actionKeyIconColorFilter: ColorFilter?
@@ -408,7 +412,8 @@ class DefaultColors (
     private val stripBackgroundList: ColorStateList
     private val toolbarKeyStateList = activatedStateList(
         suggestionText,
-        if (isBrightColor(suggestionText)) darken(darken(suggestionText))
+        if (onAccent != null) signs
+        else if (isBrightColor(suggestionText)) darken(darken(suggestionText))
         else brighten(brighten(suggestionText))
     )
     private var backgroundSetupDone = false
@@ -470,6 +475,7 @@ class DefaultColors (
         }
         keyTextFilter = colorFilter(keyText)
         actionKeyIconColorFilter = when {
+            onAccent != null -> colorFilter(onAccent)
             themeStyle == STYLE_HOLO -> keyTextFilter
             // the white icon may not have enough contrast, and can't be adjusted by the user
             isBrightColor(accent) -> colorFilter(Color.DKGRAY)
@@ -478,8 +484,8 @@ class DefaultColors (
     }
 
     override fun get(color: ColorType): Int = when (color) {
-        TOOL_BAR_KEY_ENABLED_BACKGROUND, EMOJI_CATEGORY_SELECTED, ACTION_KEY_BACKGROUND,
-            CLIPBOARD_PIN, SHIFT_KEY_ICON -> accent
+        TOOL_BAR_KEY_ENABLED_BACKGROUND, ACTION_KEY_BACKGROUND -> accent
+        EMOJI_CATEGORY_SELECTED, CLIPBOARD_PIN, SHIFT_KEY_ICON -> signs
         AUTOFILL_BACKGROUND_CHIP -> if (themeStyle == STYLE_MATERIAL && !hasKeyBorders) background else adjustedBackground
         GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, KEY_PREVIEW_BACKGROUND -> adjustedBackground
         TOOL_BAR_EXPAND_KEY_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND -> doubleAdjustedBackground
@@ -497,7 +503,7 @@ class DefaultColors (
         NAVIGATION_BAR -> navBar
         SUGGESTION_AUTO_CORRECT, EMOJI_CATEGORY, TOOL_BAR_KEY, TOOL_BAR_EXPAND_KEY, ONE_HANDED_MODE_BUTTON -> suggestionText
         MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedSuggestionText
-        ACTION_KEY_ICON -> Color.WHITE
+        ACTION_KEY_ICON -> onAccent ?: Color.WHITE
     }
 
     override fun setColor(drawable: Drawable, color: ColorType) {

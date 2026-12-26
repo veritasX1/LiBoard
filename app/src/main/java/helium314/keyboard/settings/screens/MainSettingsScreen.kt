@@ -38,7 +38,6 @@ fun MainSettingsScreen(
     onClickPreferences: () -> Unit,
     onClickToolbar: () -> Unit,
     onClickGestureTyping: () -> Unit,
-    onClickDataGathering: () -> Unit,
     onClickAdvanced: () -> Unit,
     onClickAppearance: () -> Unit,
     onClickLanguage: () -> Unit,
@@ -94,7 +93,6 @@ fun MainSettingsScreen(
                             onClick = onClickGestureTyping,
                             icon = R.drawable.ic_settings_gesture
                         ) { NextScreenIcon() } }
-                    // LiBoard: privacy first – no gesture data gathering, not even opt-in (onClickDataGathering unused)
                     // LiBoard: the toolbar is off by default (d3ded07c), its page lives under "Erweitert" (card b1adb785)
                 })
                 IosGroup(inset = 59, items = listOf(

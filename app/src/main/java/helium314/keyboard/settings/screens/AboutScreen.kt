@@ -56,6 +56,7 @@ fun AboutScreen(
         SettingsWithoutKey.VERSION,
         R.string.liboard_origin,
         SettingsWithoutKey.GITHUB,
+        SettingsWithoutKey.COLOR_SOURCE,
         SettingsWithoutKey.LICENSE,
         // LiBoard: no link to HeliBoard's wiki (Olaf 08.10.)
         R.string.liboard_more,
@@ -95,6 +96,9 @@ fun createAboutSettings(context: Context) = listOf(
             },
             icon = R.drawable.ic_settings_about_version
         )
+    },
+    Setting(context, SettingsWithoutKey.COLOR_SOURCE, R.string.liboard_colors_source, R.string.liboard_colors_source_desc) {
+        Preference(name = it.title, description = it.description, onClick = { }, icon = R.drawable.ic_settings_appearance)
     },
     Setting(context, SettingsWithoutKey.LICENSE, R.string.license, R.string.gnu_gpl) {
         val ctx = LocalContext.current

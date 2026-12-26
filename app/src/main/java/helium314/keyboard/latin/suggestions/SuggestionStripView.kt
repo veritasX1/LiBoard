@@ -136,7 +136,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 setColor(colors.get(ColorType.ACTION_KEY_BACKGROUND))
                 cornerRadius = 6 * resources.displayMetrics.density
             }
-            button.setColorFilter(if (active) Color.WHITE else colors.get(ColorType.KEY_TEXT))
+            button.setColorFilter(if (active) colors.get(ColorType.ACTION_KEY_ICON) else colors.get(ColorType.KEY_TEXT))
             button.isSelected = active
         }
     }
@@ -207,7 +207,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val done = TextView(context, null, R.attr.suggestionWordStyle).apply {
             text = context.getString(R.string.liboard_done)
             doneKey = this
-            setTextColor(colors.get(ColorType.ACTION_KEY_BACKGROUND))
+            setTextColor(colors.get(ColorType.SHIFT_KEY_ICON)) // the accent, readable on the strip
             textSize = 16f
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             gravity = android.view.Gravity.CENTER

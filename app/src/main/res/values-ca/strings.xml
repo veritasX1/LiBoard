@@ -471,7 +471,4 @@
     <string name="ask_later">Pregunta-m\'ho més tard</string>
     <string name="spell_check_suggestions">Mostra els suggeriments del corrector ortogràfic</string>
     <string name="spell_check_suggestions_summary">Mostra suggeriments en seleccionar una paraula subratllada en vermell. Cal establir l\'aplicació com a corrector ortogràfic predeterminat.</string>
-    <string name="gesture_data_ends_at">La fase de recopilació de dades gestuals acabarà el %s. Envieu les vostres dades abans d\'aquesta data.</string>
-    <string name="gesture_data_many_not_shared_words">Teniu més de %s paraules pendents d\'enviar</string>
-    <string name="background_gesture_data_links">Informació sobre la recopilació en segon pla:</string>
 </resources>

@@ -90,8 +90,8 @@ object LiGlass {
     @JvmStatic fun isSupported() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     /** Glass tray for the LiBoard colour schemes; [fallback] is the opaque colour without blur. */
-    @JvmStatic fun newTray(context: Context, tintColor: Int, fallback: Int, edgeAlpha: Float): GlassTrayDrawable =
-        GlassTrayDrawable(tintColor, fallback, edgeAlpha, context.resources.displayMetrics.density).also {
+    @JvmStatic fun newTray(context: Context, tintColor: Int, fallback: Int, edgeAlpha: Float, opaque: Boolean = false): GlassTrayDrawable =
+        GlassTrayDrawable(tintColor, fallback, edgeAlpha, context.resources.displayMetrics.density, opaque).also {
             trays.removeAll { ref -> ref.get() == null }
             trays.add(WeakReference(it))
         }
@@ -315,6 +315,8 @@ class GlassTrayDrawable(
     private val fallback: Int,
     private val edgeAlpha: Float,
     private val density: Float,
+    /** Colour combinations (830eb614): always [fallback] – over an unknown app behind the glass no contrast would hold. */
+    private val opaque: Boolean = false,
 ) : Drawable() {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -356,7 +358,7 @@ class GlassTrayDrawable(
         makePaths()
         val tc = LiGlass.tintColorOverride ?: tintColor
         fill.shader = null
-        if (LiGlass.isBlurring) {
+        if (LiGlass.isBlurring && !opaque) {
             val a = LiGlass.tint
             val w = LiGlass.curvature
             if (w > 0f && !bounds.isEmpty) {

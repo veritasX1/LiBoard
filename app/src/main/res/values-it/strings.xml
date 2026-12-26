@@ -450,8 +450,6 @@
     <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Tasti funzione (Khipro)</string>
     <string name="emoji_search_title">Trova emoji</string>
     <string name="search_field_placeholder">Cerca</string>
-    <string name="gesture_data_ends_at">La fase di raccolta dati terminerà a %s. Se vuoi contribuire, invia i tuoi dati per tempo.</string>
-    <string name="gesture_data_many_not_shared_words">Più di %s parole sono in attesa di essere inviate per la raccolta dati</string>
     <string name="ask_later">Non adesso</string>
     <string name="timestamp_description">Puoi aggiungere un tasto al tuo layout inserendo come valore \'timestamp\' o il codice -10043</string>
     <string name="prefs_bottom_row_scale">Altezza dell\'ultima riga</string>
@@ -475,7 +473,6 @@
     <string name="toolbar_only_with_hw_keyboard_summary">Rimane necessario abilitare la visualizzazione della tastiera virtuale nelle impostazioni di sistema</string>
     <string name="spell_check_suggestions">Mostra suggerimenti ortografici</string>
     <string name="spell_check_suggestions_summary">Mostra dei suggerimenti quando selezioni un parola sottolineata di rosso. Richiede che l\'app sia impostata come predefinita per il controllo ortografico.</string>
-    <string name="background_gesture_data_links">Informazioni sulla raccolta in background:</string>
     <string name="auto_correct_capitalized_suggestions">Correggi automaticamente i suggerimenti con iniziale maiuscola</string>
     <string name="auto_correct_capitalized_suggestions_description">Dopo aver premuto shift per avere suggerimenti con l\'iniziale maiuscola, si attiverà la correzione automatica</string>
     <string name="prefs_hint_font_scale">Dimensione dei caratteri degli indicatori dei tasti</string>

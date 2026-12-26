@@ -482,7 +482,4 @@
     <string name="ask_later">Galdetu geroago</string>
     <string name="spell_check_suggestions">Erakutsi ortografia zuzentzailearen iradokizunak</string>
     <string name="spell_check_suggestions_summary">Erakutsi iradokizunak azpimarra gorria duen hitz bat hautatzean. Aplikazioa ortografia zuzentzaile lehenetsi gisa ezarri behar da.</string>
-    <string name="gesture_data_ends_at">Keinu-datuen bilketaren fasea %s egunean amaituko da. Mesedez, bidali zure datuak data hori baino lehen.</string>
-    <string name="gesture_data_many_not_shared_words">%s hitz baino gehiago dituzu bidaltzeko zain</string>
-    <string name="background_gesture_data_links">Bigarren planoko bilketari buruzko informazioa:</string>
 </resources>

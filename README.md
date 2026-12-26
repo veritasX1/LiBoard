@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/veritasX1/LiBoard/releases/download/v0.1.12/LiBoard-0.1.12.apk"><b>⬇ APK herunterladen</b></a> · Android · Version 0.1.12<br>
-  <sub>SHA-256 521be53c3a7e119a868494df74a1ee262b3d7975ded44b55578d3d7d9cfadb05</sub><br>
+  <a href="https://github.com/veritasX1/LiBoard/releases/download/v0.1.14/LiBoard-0.1.14.apk"><b>⬇ APK herunterladen</b></a> · Android · Version 0.1.14<br>
+  <sub>SHA-256 78ad1aa5ab54e419f88bd1133fb52b9cbb8bc4fb5e2948b18480bf2c00bfb806</sub><br>
   <sub><a href="https://github.com/veritasX1/LiBoard/releases">alle Versionen</a> · auch auf <a href="https://lisoftware.de/liboard/">lisoftware.de/liboard</a></sub>
 </p>
 
@@ -40,13 +40,14 @@ Wer vom iPhone kommt, vermisst oft die Tastatur am meisten. LiBoard übernimmt A
 - **Emoji mit Suche:** alle Kategorien in einem Band, Hautfarben per langem Druck.
 - **Hoch- und Tiefstellen** (x², x₂) auf Wunsch in der Vorschlagsleiste.
 - **Tipp-Test:** misst Fehlerquote, Korrekturen und Tempo. Die Ergebnisse bleiben auf dem Handy.
+- **Farben:** 7 Farbkombinationen und 244 Paletten, jede mit Vorschau. Ab Werk bleibt alles, wie es ist.
 - **Einstellungen** mit gruppierten Listen und großen Titeln wie am iPhone.
 
 ## Datenschutz
 
 Eine Tastatur bekommt alles mit, was du tippst, auch Passwörter. LiBoard hat deshalb **keinen Internetzugang**.
-Nichts davon kann dein Handy verlassen. Die freiwillige Spende von Gestendaten aus HeliBoard ist weggelassen.
-Wörterbücher, Lernen und Tipp-Test bleiben auf dem Gerät. Ausführlich: [Datenschutz bei LiBoard](docs/DATENSCHUTZ.md).
+Nichts davon kann dein Handy verlassen. Die Sammelfunktion für Wischeingaben aus HeliBoard ist entfernt.
+Wörterbücher, Lernen und Tipp-Test bleiben auf dem Gerät. Ausführlich: [Datenschutz bei LiBoard](docs/DATENSCHUTZ.md), [Transparenzbericht 0.1.14](docs/TRANSPARENZ-0.1.14.md).
 
 ## Grundsätze
 
@@ -66,7 +67,8 @@ Danach: Einstellungen → System → Tastatur → LiBoard aktivieren.
 
 ## Bauen
 
-Braucht [LiMaterial](https://github.com/veritasX1/LiMaterial) als Nachbarordner (`../LiMaterial`).
+Braucht [LiMaterial](https://github.com/veritasX1/LiMaterial) und [LiChat](https://github.com/veritasX1/LiChat) als Nachbarordner
+(`../LiMaterial`, `../LiChat`); aus LiChat kommen nur die gemeinsamen Farben (`shared/farben`).
 
 ```sh
 ./gradlew assembleRelease
@@ -79,6 +81,7 @@ auf OpenBoard und der AOSP-Tastatur aufbaut. Ohne diese Arbeit gäbe es LiBoard 
 liegt unter [docs/HELIBOARD-README.md](docs/HELIBOARD-README.md).
 
 GNU General Public License, Version 3 ([LICENSE](LICENSE)). Einzelne Teile stehen unter weiteren freien Lizenzen, wie in HeliBoard angegeben.
+Die Farbpaletten unter „Weitere Farben“ sind aus denen des GNOME-Terminals [Ptyxis](https://gitlab.gnome.org/chergert/ptyxis) umgerechnet (GPL-3.0-or-later).
 
 ---
 

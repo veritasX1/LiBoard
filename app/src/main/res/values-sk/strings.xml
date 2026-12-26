@@ -469,9 +469,6 @@
     <string name="ask_later">Opýtaj sa ma neskôr</string>
     <string name="spell_check_suggestions">Zobraziť návrhy kontroly pravopisu</string>
     <string name="spell_check_suggestions_summary">Pri výbere slova s červeným podčiarknutím sa zobrazia návrhy. Je potrebné nastaviť aplikáciu ako predvolenú kontrolu pravopisu.</string>
-    <string name="gesture_data_ends_at">Fáza zberu údajov o gestách sa skončí dňa %s. Prosím, odošlite svoje údaje ešte pred týmto dátumom.</string>
-    <string name="gesture_data_many_not_shared_words">Máte viac ako %s slov, ktoré čakajú na odoslanie</string>
-    <string name="background_gesture_data_links">Informácie o zhromažďovaní údajov na pozadí:</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">D-pad</string>
     <string name="space_swipe_toggle_dpad_entry">Prepnúť D-pad</string>
 </resources>

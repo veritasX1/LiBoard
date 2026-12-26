@@ -480,7 +480,4 @@
     <string name="ask_later">Daha sonra sor</string>
     <string name="spell_check_suggestions">Yazım denetleyicisi önerilerini göster</string>
     <string name="spell_check_suggestions_summary">Kırmızı alt çizgili bir kelime seçildiğinde önerileri göster. Uygulamanın varsayılan yazım denetleyicisi olarak ayarlanmasını gerektirir.</string>
-    <string name="gesture_data_ends_at">Hareket verisi toplama aşaması %s tarihinde sona erecek. Lütfen verilerini bu tarihten önce gönder.</string>
-    <string name="gesture_data_many_not_shared_words">Gönderilmeyi bekleyen %s taneden fazla kelimen var</string>
-    <string name="background_gesture_data_links">Arka planda toplama hakkında bilgi:</string>
 </resources>

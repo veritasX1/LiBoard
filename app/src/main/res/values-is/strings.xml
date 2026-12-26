@@ -353,12 +353,12 @@
     <string name="enable_clipboard_history_summary">Ef þetta er óvirkt mun klippispjaldslykillinn líma inn efni af klippispjaldi, ef eitthvað er þar</string>
     <string name="delete_swipe_summary">Strjúktu frá eyðingarlyklinum til að velja og eyða stærri hluta af texta í einu</string>
     <string name="autospace_after_punctuation_summary">Setja sjálfkrafa bil á eftir greinamerkjum þegar nýtt orð er skrifað</string>
-    <string name="url_detection_summary">Greina slóðir og erikað slíkt og meðhöndla sem stakt orð</string>
+    <string name="url_detection_summary">Greina slóðir og annað slíkt og meðhöndla sem stakt orð</string>
     <string name="localized_number_row_summary">Kjósa frekar staðfærðar tölur fram yfir latneskar</string>
     <string name="more_autocorrect_summary">Leiðrétta sjálfvirkt jafnvel þó ekki sé sérstaklega beðið um það af innsláttarreitnum</string>
     <string name="suggest_clipboard_content_summary">Birta nýlega afritað efni klippispjalds sem tillögu</string>
     <string name="message_add_custom_layout">Veldu skrá á samhæfðu sniði. Upplýsingar um hvaða snið eru í boði má finna %s.</string>
-    <string name="user_dict_word_already_present">Þetta orð er nú þegar í orðasafni notandans %s. Skrifaðu erikað orð.</string>
+    <string name="user_dict_word_already_present">Þetta orð er nú þegar í orðasafni notandans %s. Skrifaðu annað orð.</string>
     <string name="select_color_functional_key_background">Bakgrunnur aðgerðalykils</string>
     <string name="hidden_features_text">geymslurými varið af tæki</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Aðgerðalyklar</string>
@@ -450,8 +450,6 @@
     <string name="search_field_placeholder">Leita</string>
     <string name="ask_later">Spyrja síðar</string>
     <string name="spell_check_suggestions">Birta tillögur um stafsetningu</string>
-    <string name="gesture_data_many_not_shared_words">Þú ert með fleiri en %s orð sem bíða eftir að vera send inn</string>
-    <string name="background_gesture_data_links">Upplýsingar um gagnasöfnun í bakgrunni:</string>
     <string name="suggest_emojis_summary">Nota emoji-táknasafn í venjulegum tillögum</string>
     <string name="inline_emoji_search">Leit innan texta að emoji-táknum</string>
     <string name="emoji_dictionary_required">Orðasafn með emoji-táknum er nauðsynlegt til að þessi eiginleiki virki. Orðasöfn á .dict sniði er hægt að sækja %s.</string>
@@ -467,5 +465,4 @@
     <string name="get_layouts_message">Þú getur fundið nýjar framsetningar og deilt þínum á %s.</string>
     <string name="discussion_section_link">umræðusvæðinu</string>
     <string name="toolbar_only_with_hw_keyboard">Einungis birta verkfærastiku með raunverulegu lyklaborð</string>
-    <string name="gesture_data_ends_at">Söfnun bendingagagna mun ljúka %s. Sendu inn gögnin þín fyrir þann tíma.</string>
 </resources>

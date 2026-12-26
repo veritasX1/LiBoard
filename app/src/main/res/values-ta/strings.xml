@@ -447,8 +447,6 @@
     <string name="emoji_search_title">ஈமோசியைத் தேடு</string>
     <string name="search_field_placeholder">தேடல்</string>
     <string name="ask_later">பிறகு என்னிடம் கேள்</string>
-    <string name="gesture_data_ends_at">சைகை தரவு சேகரிப்பு கட்டம் %s இல் முடிவடையும். அந்தத் தேதிக்கு முன் உங்கள் தரவைச் சமர்ப்பிக்கவும்.</string>
-    <string name="gesture_data_many_not_shared_words">உங்களிடம் %s க்கும் மேற்பட்ட சொற்கள் சமர்ப்பிக்க காத்திருக்கின்றன</string>
     <string name="timestamp_description">\'timestamp\' விசை அல்லது முக்கிய குறியீடு -10043 உடன் தனிப்பயன் அமைப்பைப் பயன்படுத்தி நேரமுத்திரை விசையைச் சேர்க்கலாம்</string>
     <string name="custom_punctuation_suggestions">நிறுத்தற்குறி பரிந்துரைகளை அமைக்கவும்</string>
     <string name="prefs_key_gap_scale">முக்கிய இடைவெளி அளவு</string>
@@ -473,5 +471,4 @@
     <string name="subtype_generic_4row">%s (4-வரிசை)</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">டி-பேட்</string>
     <string name="space_swipe_toggle_dpad_entry">டி-பேடை நிலைமாற்று</string>
-    <string name="background_gesture_data_links">பின்னணி சேகரிப்பு பற்றிய தகவல்:</string>
 </resources>

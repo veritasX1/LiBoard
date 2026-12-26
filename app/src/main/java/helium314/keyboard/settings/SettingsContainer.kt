@@ -86,6 +86,8 @@ object SettingsWithoutKey {
     const val BACKUP_RESTORE = "backup_restore"
     const val DEBUG_SETTINGS = "screen_debug"
     const val LOAD_GESTURE_LIB = "load_gesture_library"
+    const val COLOR_SCHEMES = "color_schemes" // LiBoard
+    const val COLOR_SOURCE = "color_source" // LiBoard
     const val BACKGROUND_IMAGE = "background_image"
     const val BACKGROUND_IMAGE_LANDSCAPE = "background_image_landscape"
     const val CUSTOM_FONT = "custom_font"

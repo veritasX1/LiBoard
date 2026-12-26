@@ -82,7 +82,6 @@ private fun Ziel(route: String, navigate: (String) -> Unit, goBack: () -> Unit) 
             onClickPreferences = { navigate(SettingsDestination.Preferences) },
             onClickToolbar = { navigate(SettingsDestination.Toolbar) },
             onClickGestureTyping = { navigate(SettingsDestination.GestureTyping) },
-            onClickDataGathering = { }, // LiBoard: no gesture data gathering screens (card 212c0fa2)
             onClickAdvanced = { navigate(SettingsDestination.Advanced) },
             onClickAppearance = { navigate(SettingsDestination.Appearance) },
             onClickLanguage = { navigate(SettingsDestination.Languages) },
@@ -101,6 +100,7 @@ private fun Ziel(route: String, navigate: (String) -> Unit, goBack: () -> Unit) 
         route == SettingsDestination.Developer -> AdvancedSettingsScreen(onClickBack = goBack, developer = true)
         route == SettingsDestination.Debug -> DebugScreen(onClickBack = goBack)
         route == SettingsDestination.Appearance -> AppearanceScreen(onClickBack = goBack)
+        route == SettingsDestination.ColorSchemes -> helium314.keyboard.settings.screens.ColorSchemesScreen(onClickBack = goBack)
         nach(SettingsDestination.PersonalDictionary) != null -> PersonalDictionaryScreen(onClickBack = goBack,
             locale = nach(SettingsDestination.PersonalDictionary)?.takeIf { it.isNotBlank() }?.constructLocale())
         route == SettingsDestination.PersonalDictionaries -> PersonalDictionariesScreen(onClickBack = goBack)
@@ -111,7 +111,7 @@ private fun Ziel(route: String, navigate: (String) -> Unit, goBack: () -> Unit) 
         nach(SettingsDestination.Colors) != null -> ColorsScreen(isNight = false, theme = nach(SettingsDestination.Colors), onClickBack = goBack)
         nach(SettingsDestination.Subtype) != null -> SubtypeScreen(initialSubtype = nach(SettingsDestination.Subtype)!!.toSettingsSubtype(), onClickBack = goBack)
         else -> MainSettingsScreen(onClickAbout = {}, onClickTypingTest = {}, onClickTextCorrection = {}, onClickPreferences = {},
-            onClickToolbar = {}, onClickGestureTyping = {}, onClickDataGathering = {}, onClickAdvanced = {}, onClickAppearance = {},
+            onClickToolbar = {}, onClickGestureTyping = {}, onClickAdvanced = {}, onClickAppearance = {},
             onClickLanguage = {}, onClickLayouts = {}, onClickDictionaries = {}, onClickBack = goBack)
     }
 }
@@ -129,6 +129,7 @@ object SettingsDestination {
     const val Advanced = "advanced"
     const val Debug = "debug"
     const val Appearance = "appearance"
+    const val ColorSchemes = "color_schemes" // LiBoard
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"
     const val PersonalDictionaries = "personal_dictionaries"

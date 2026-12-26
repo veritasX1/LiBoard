@@ -457,8 +457,6 @@
     <string name="emoji_search_title">Søk etter emoji</string>
     <string name="search_field_placeholder">Søk</string>
     <string name="ask_later">Spør meg senere</string>
-    <string name="gesture_data_ends_at">Innsamlingsfasen avsluttes %s. Send inn data før denne datoen.</string>
-    <string name="gesture_data_many_not_shared_words">Du har mer enn %s ord som venter på innsending</string>
     <string name="spell_check_suggestions_summary">Vis forslag når du velger et ord med rød understreking. Krever at appen er angitt som standard stavekontroll.</string>
     <string name="touchpad_edge_scroll">Kantskrolling på styreflaten</string>
     <string name="touchpad_edge_scroll_description">Ruller automatisk når du skyver fingeren til kanten av tastaturet</string>
@@ -481,5 +479,4 @@
     <string name="subtype_generic_4row">%s (4 rader)</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">D-pad</string>
     <string name="space_swipe_toggle_dpad_entry">Slå på/av D-pad</string>
-    <string name="background_gesture_data_links">Informasjon om bakgrunnsinnsamling:</string>
 </resources>

@@ -445,8 +445,6 @@
     <string name="prefs_bottom_row_scale">Escala da linha inferior</string>
     <string name="ask_later">Pergunte me depois</string>
     <string name="timestamp_description">Pode adicionar a tecla de carimbo de tempo usando um esquema personalizado com a tecla ‘timestamp’ ou o código de tecla -10043</string>
-    <string name="gesture_data_ends_at">A fase de recolha de dados de gestos irá terminar em %s. Envie os dados antes dessa data.</string>
-    <string name="gesture_data_many_not_shared_words">Há mais de %s palavras à espera para serem enviadas</string>
     <string name="toolbar_swipe_down_to_hide">Ocultar teclado com um gesto</string>
     <string name="toolbar_swipe_down_to_hide_summary">Deslize para baixo na barra de ferramentas para fechar o teclado</string>
     <string name="folded">Dobrado</string>
@@ -466,7 +464,6 @@
     <string name="item_description">Descrição: %s</string>
     <string name="item_type">Tipo: %s</string>
     <string name="abbreviation_unit_mb">%s MB</string>
-    <string name="background_gesture_data_links">Informação sobre recolha em segundo plano:</string>
     <string name="auto_correct_capitalized_suggestions">Correção automática de sugestões em maiúsculas</string>
     <string name="auto_correct_capitalized_suggestions_description">Após pressionar Maiús. para capitalizar sugestões, a correção automática será ativada</string>
     <string name="prefs_hint_font_scale">Escala da fonte das dicas</string>

@@ -714,6 +714,8 @@ private object AppUpgrade {
             }
         }
         upgradeToolbarPrefs(prefs)
+        // LiBoard (2ff3e50a): what HeliBoard's gesture data gathering left in the settings
+        prefs.edit { prefs.all.keys.filter { it.startsWith("gesture_data_") }.forEach { remove(it) } }
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }

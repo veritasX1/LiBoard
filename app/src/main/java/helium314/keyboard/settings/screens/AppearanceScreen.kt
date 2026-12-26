@@ -28,12 +28,14 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.LiFarben
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.preferences.ListPreference
+import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.Preference
@@ -67,6 +69,7 @@ fun AppearanceScreen(
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     val items = listOf(
         R.string.settings_screen_theme,
+        SettingsWithoutKey.COLOR_SCHEMES,
         Settings.PREF_THEME_STYLE,
         Settings.PREF_ICON_STYLE,
         Settings.PREF_CUSTOM_ICON_NAMES,
@@ -161,6 +164,18 @@ fun createAppearanceSettings(context: Context) = listOf(
             CustomizeIconsDialog(setting.key) { showDialog = false }
         }
     },
+    Setting(context, SettingsWithoutKey.COLOR_SCHEMES, R.string.liboard_colors) { setting ->
+        val ctx = LocalContext.current
+        val b = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
+        if ((b?.value ?: 0) < 0)
+            Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
+        val chosen = LiFarben.chosen(ctx.prefs())?.let { LiFarben.of(ctx).find(it) }
+        Preference(
+            name = setting.title,
+            description = if (chosen != null) LiFarben.name(ctx, chosen) else stringResource(R.string.liboard_colors_custom),
+            onClick = { SettingsDestination.navigateTo(SettingsDestination.ColorSchemes) }
+        ) { helium314.keyboard.latin.utils.NextScreenIcon() }
+    },
     Setting(context, Settings.PREF_THEME_COLORS, R.string.theme_colors) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()
@@ -170,7 +185,7 @@ fun createAppearanceSettings(context: Context) = listOf(
         var showDialog by rememberSaveable { mutableStateOf(false) }
         Preference(
             name = setting.title,
-            description = prefs.getString(setting.key, Defaults.PREF_THEME_COLORS)!!.getStringResourceOrName("theme_name_", ctx),
+            description = LiFarben.themeName(ctx, prefs.getString(setting.key, Defaults.PREF_THEME_COLORS)!!),
             onClick = { showDialog = true }
         )
         if (showDialog)
@@ -190,7 +205,7 @@ fun createAppearanceSettings(context: Context) = listOf(
         var showDialog by rememberSaveable { mutableStateOf(false) }
         Preference(
             name = setting.title,
-            description = prefs.getString(setting.key, Defaults.PREF_THEME_COLORS_NIGHT)!!.getStringResourceOrName("theme_name_", ctx),
+            description = LiFarben.themeName(ctx, prefs.getString(setting.key, Defaults.PREF_THEME_COLORS_NIGHT)!!),
             onClick = { showDialog = true }
         )
         if (showDialog)

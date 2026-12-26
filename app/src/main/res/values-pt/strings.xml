@@ -471,7 +471,4 @@
     <string name="ask_later">Perguntar mais tarde</string>
     <string name="spell_check_suggestions">Mostrar sugestões do verificador ortográfico</string>
     <string name="spell_check_suggestions_summary">Mostrar sugestões ao selecionar uma palavra sublinhada a vermelho. Requer definir a app como verificador ortográfico padrão.</string>
-    <string name="gesture_data_ends_at">A fase de recolha de dados de gestos terminará em %s. Por favor submeta os seus dados antes dessa data.</string>
-    <string name="gesture_data_many_not_shared_words">Tem mais de %s palavras à espera de serem submetidas</string>
-    <string name="background_gesture_data_links">Informação sobre a recolha em segundo plano:</string>
 </resources>

@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.veritasx1.liboard"
         minSdk = 21
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.1.12"
+        versionCode = 16
+        versionName = "0.1.14"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -33,6 +33,9 @@ android {
 
     // Bewegungen aller Li-Apps (f97a1bd3): LiMaterials Federwerte und Compose-Bausteine (Seitenstapel), ~/LiMaterial/README.md
     sourceSets["main"].java.srcDirs("../../LiMaterial/kern/src", "../../LiMaterial/compose/src")
+    // Farbkombinationen (830eb614): eine Quelle für LiChat und LiBoard
+    require(file("../../LiChat/shared/farben/farben.json").exists()) { "LiChat fehlt als Nachbarordner (../LiChat): shared/farben/farben.json" }
+    sourceSets["main"].assets.srcDir("../../LiChat/shared/farben")
 
     signingConfigs {
         create("release") {

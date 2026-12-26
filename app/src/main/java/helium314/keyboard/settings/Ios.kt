@@ -299,6 +299,7 @@ fun routeTitle(route: String?): String? {
         route == "toolbar" -> R.string.settings_screen_toolbar
         route == "gesture_typing" -> R.string.settings_screen_gesture
         route == "advanced" -> R.string.settings_screen_advanced
+        route == "color_schemes" -> R.string.liboard_colors
         route == "appearance" || route.startsWith("colors") -> R.string.settings_screen_appearance
         route.startsWith("personal_dictionar") -> R.string.edit_personal_dictionary
         route == "languages" || route.startsWith("subtype") || route == "layouts" -> R.string.language_and_layouts_title

@@ -477,9 +477,6 @@
     <string name="toolbar_only_with_hw_keyboard_summary">Die Anzeige der Bildschirmtastatur muss trotzdem in den Systemeinstellungen aktiviert werden</string>
     <string name="spell_check_suggestions">Vorschläge der Rechtschreibprüfung anzeigen</string>
     <string name="spell_check_suggestions_summary">Vorschläge anzeigen, wenn ein rot unterstrichenes Wort ausgewählt wird. Erfordert, dass die App als Standard-Rechtschreibprüfung festgelegt ist.</string>
-    <string name="gesture_data_ends_at">Die Gestendaten-Erfassungsphase endet am %s. Bitte reiche deine Daten vor diesem Datum ein.</string>
-    <string name="gesture_data_many_not_shared_words">Du hast mehr als %s Wörter, die auf die Einreichung warten</string>
-    <string name="background_gesture_data_links">Informationen zur Hintergrund-Erfassung:</string>
     <string name="liboard_done">Fertig</string>
     <string name="liboard_done_description">Tastatur ausblenden</string>
     <string name="liboard_space">Leerzeichen</string>
@@ -555,4 +552,21 @@
     <string name="liboard_hint_order_footer">Bestimmt, welches Zeichen als kleiner Hinweis oben auf einer Taste steht. Es gilt der oberste eingeschaltete Eintrag. Zum Verschieben lange auf ≡ drücken und ziehen.</string>
     <string name="liboard_currency_placeholder">Standard der Tastatursprache (z. B. € $ £ ¥ ¢)</string>
     <string name="liboard_order_short">Reihenfolge</string>
+    <string name="liboard_colors">Farbkombination</string>
+    <string name="liboard_colors_custom">Eigene Auswahl</string>
+    <string name="liboard_colors_more">Weitere Farben anzeigen</string>
+    <string name="liboard_colors_less">Weitere Farben ausblenden</string>
+    <string name="liboard_colors_footer">Gilt nur für die Tastatur auf diesem Gerät.</string>
+    <string name="liboard_colors_more_footer">%d Paletten aus dem GNOME-Terminal Ptyxis. Manche haben nur eine Fassung, sie gilt dann in Hell und Dunkel.</string>
+    <string name="liboard_colors_search">Palette suchen</string>
+    <string name="liboard_colors_none">Keine Palette gefunden</string>
+    <string name="liboard_colors_source">Farbpaletten</string>
+    <string name="liboard_colors_source_desc">Eigene aus LiChat und die des GNOME-Terminals Ptyxis (GNU GPL 3 oder neuer)</string>
+    <string name="liboard_colors_blau" tools:keep="@string/liboard_colors_blau">Blau</string>
+    <string name="liboard_colors_indigo" tools:keep="@string/liboard_colors_indigo">Indigo</string>
+    <string name="liboard_colors_violett" tools:keep="@string/liboard_colors_violett">Violett</string>
+    <string name="liboard_colors_beere" tools:keep="@string/liboard_colors_beere">Beere</string>
+    <string name="liboard_colors_terrakotta" tools:keep="@string/liboard_colors_terrakotta">Terrakotta</string>
+    <string name="liboard_colors_petrol" tools:keep="@string/liboard_colors_petrol">Petrol</string>
+    <string name="liboard_colors_graphit" tools:keep="@string/liboard_colors_graphit">Graphit</string>
 </resources>

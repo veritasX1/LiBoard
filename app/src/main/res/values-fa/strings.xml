@@ -459,8 +459,6 @@
     <string name="ask_later">بعداً بپرس</string>
     <string name="spell_check_suggestions">نمایش پیشنهادات بررسی املایی</string>
     <string name="spell_check_suggestions_summary">نمایش پیشنهادات هنگام انتخاب کلمه‌ای با زیرخط قرمز. نیازمند تنظیم برنامه به عنوان بررسی‌کننده املای پیش‌فرض است.</string>
-    <string name="gesture_data_ends_at">فاز جمع‌آوری داده‌های اشاره‌ای در تاریخ %s به پایان می‌رسد. لطفاً قبل از آن تاریخ داده‌های خود را ارسال کنید.</string>
-    <string name="gesture_data_many_not_shared_words">بیش از %s کلمه در انتظار ارسال هستند</string>
     <string name="auto_correct_capitalized_suggestions">تصحیح خودکار پیشنهادهای با حرف بزرگ</string>
     <string name="auto_correct_capitalized_suggestions_description">پس از فشردن کلید Shift برای بزرگ‌نویسی پیشنهادها، تصحیح خودکار اعمال می‌شود</string>
     <string name="clipboard_history_files">افزودن تصاویر و سایر فایل‌ها به تاریخچه کلیپ‌بورد</string>
@@ -473,5 +471,4 @@
     <string name="subtype_generic_4row">%s (۴ ردیفه)</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">پد جهت‌نما (D-pad)</string>
     <string name="space_swipe_toggle_dpad_entry">تغییر به پد جهت‌نما (D-pad)</string>
-    <string name="background_gesture_data_links">اطلاعات درباره جمع‌آوری در پس‌زمینه:</string>
 </resources>

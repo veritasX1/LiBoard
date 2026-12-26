@@ -20,6 +20,7 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.DefaultColors
 import helium314.keyboard.latin.common.DynamicColors
+import helium314.keyboard.latin.common.LiFarben
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LiGlass
@@ -151,6 +152,16 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             val backgroundImage = Settings.readUserBackgroundImage(context, isNight)
+            if (LiFarben.isScheme(themeName)) {
+                val keys = LiFarben.ofTheme(context, themeName)?.keys(isNight)
+                    ?: return getThemeColors(if (isNight) THEME_LIBOARD_DARK else THEME_LIBOARD_LIGHT, themeStyle, context, prefs, isNight)
+                return DefaultColors(themeStyle, hasBorders, keys.action, keys.tray, keys.key, keys.functional, keys.key, keys.text, keys.hint,
+                    spaceBarText = keys.text, gesture = keys.signs, onAccent = keys.onAction, signs = keys.signs,
+                    // shape of the glass keyboard, but an opaque tray
+                    keyboardBackground = backgroundImage ?: if (!LiGlass.isSupported()) null
+                        else LiGlass.newTray(context, keys.tray, keys.tray, if (keys.dark) 0.35f else 1f, opaque = true)
+                )
+            }
             return when (themeName) {
                 THEME_DYNAMIC -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicColors(context, themeStyle, hasBorders, backgroundImage)

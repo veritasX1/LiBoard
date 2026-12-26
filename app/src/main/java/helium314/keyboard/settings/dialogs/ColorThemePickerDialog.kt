@@ -40,6 +40,7 @@ import helium314.keyboard.keyboard.ColorSetting
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.LiFarben
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.decodeBase36
@@ -47,7 +48,6 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
-import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.htmlToAnnotated
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.withHtmlLink
@@ -80,7 +80,8 @@ fun ColorThemePickerDialog(
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
 
-    val defaultColors = KeyboardTheme.getAvailableDefaultColors(prefs, isNight)
+    val defaultColors = KeyboardTheme.getAvailableDefaultColors(prefs, isNight) +
+        listOfNotNull(prefs.getString(setting.key, default)!!.takeIf { LiFarben.isScheme(it) }) // LiBoard: a combination, chosen on its own page
 
     // prefs.all is null in preview only
     val userColors = (prefs.all ?: mapOf(Settings.PREF_USER_COLORS_PREFIX + "usercolor" to "") ).keys.mapNotNull {
@@ -222,7 +223,7 @@ private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected:
             }
         )
         Text(
-            text = item.getStringResourceOrName("theme_name_", ctx),
+            text = LiFarben.themeName(ctx, item),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
